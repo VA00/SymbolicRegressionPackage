@@ -66,7 +66,9 @@
 //   of the card build), and the memory figures from /proc/self/statm (they are 0 elsewhere). The unit roundoff
 //   of long double is taken from the compiler, so the error bounds are right where long double has 53 bits.
 // options of the table: --maxn N (leaves), --vars 0|1|2 (1 and 2 need NP=2), --real, --inf (with --real: the
-//   extended reals; without: the table over C with the two infinities), --only a,b,c, --hbits B, --threads T,
+//   extended reals; without: the table over C with the two infinities), --probe x1,x2[,y1,y2] (other test
+//   points for functions; a target that is not a real number at one of them is left out),
+//   --only a,b,c, --hbits B, --threads T,
 //   --dump FILE (every stored value), --audit K (every K-th new value is recomputed in tier 3 and compared),
 //   --drop-s, --noconfirm, --pend x, --fs bits, --p1 bits, --pmax bits, --band x, --memlimit GB
 // options of the search (mitm.inc): --mitm N (terms with up to N leaves), --nt T (table depth used; default:
@@ -84,7 +86,11 @@
 //   experimental), and for the card --f32work x (nodes of a launch), --f32cap b, --f32ucap b (2^b records,
 //   units of a launch), --f32r0 r (leaves left above a unit of a second launch).
 // Diagnostic output, off by default, is switched on by the environment variables MITM_DBG, MITM_DBG2,
-//   MITM_HIST, FN_DBG, F32_DBG, F32_HIST, F32_LAUNCH; F32_FLAGS, F32_BD, F32_SMEM are experiments with the sieve.
+//   MITM_HIST, MITM_TRACE, MITM_TINYCOUNT, FN_DBG, F32_DBG, F32_HIST, F32_LAUNCH; F32_FLAGS, F32_BD, F32_SMEM
+//   are experiments with the sieve. EML_SUBTARGETS adds seven targets (pieces of terms built by hand) to the
+//   functions of x. MITM_NOTINYFIX switches off the rule for a difference below the resolution of 1 (mitm.inc,
+//   M_TINYFIX): without it the search misses terms with a node eml(a, b) whose exp(a) and Log(b) are both
+//   below 2^-94 at a test point; it is there for comparison only.
 
 #define MPFR_WANT_FLOAT128
 #include <algorithm>
@@ -181,6 +187,8 @@ static const char* LEAFNAME = "1xy";
 static int NVARS = 0;
 static double PROBE[2][2] = { { 0.57721566490153286, 2.6854520010653064 },    // x: EulerGamma, Khinchin
                               { 1.2824271291006226, 0.91596559417721901 } };  // y: Glaisher, Catalan
+static bool PROBE_SET = false;            // --probe: other test points, e.g. on both sides of 0
+static std::string UNDEF_TARGETS;         // targets that are not real functions at one of the test points: left out
 
 static void rpn(int n, uint32_t idx, std::string& out)
 {
@@ -1020,14 +1028,17 @@ static void add_target(const char* name, TFun f)
     T.name = name; T.f = f;
     mpfr_t re, y;
     mpfr_inits2(PMAX, re, y, (mpfr_ptr)0);
+    bool undef = false;
     for (int p = 0; p < NP; p++) {
         int cls;
         target_at(T, p, re, y, cls);
+        if (!mpfr_number_p(re) || !mpfr_number_p(y)) undef = true;      // (sqrt, ln, x^y at a negative test point)
         T.t.z[p].re = mpfr_get_float128(re, MPFR_RNDN);
         T.t.z[p].y = mpfr_get_float128(y, MPFR_RNDN);
         T.cls |= (uint8_t)(cls << (2 * p));
     }
     mpfr_clears(re, y, (mpfr_ptr)0);
+    if (undef) { UNDEF_TARGETS += (UNDEF_TARGETS.empty() ? "" : ", ") + T.name; return; }
     targets.push_back(T);
 }
 #define TF [](mpfr_t re, mpfr_t im, bool& yu, const mpfr_t x, const mpfr_t y)
@@ -1092,6 +1103,15 @@ static void make_targets()
         add_target("x-e", TF { mpfr_set_ui(re, 1, RN); mpfr_exp(re, re, RN); mpfr_sub(re, x, re, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
         add_target("i*x", TF { mpfr_set_zero(re, 1); mpfr_set(im, x, RN); (void)yu; (void)y; });
         add_target("x+i", TF { mpfr_set(re, x, RN); mpfr_set_ui(im, 1, RN); (void)yu; (void)y; });
+        if (getenv("EML_SUBTARGETS")) {   // further targets, the pieces of terms built by hand: g = e^x - x, u = ln g, W = e^x - 2x
+            add_target("x-ln2", TF { mpfr_const_log2(im, RN); mpfr_sub(re, x, im, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+            add_target("u-ln2", TF { mpfr_exp(re, x, RN); mpfr_sub(re, re, x, RN); mpfr_log(re, re, RN); mpfr_const_log2(im, RN); mpfr_sub(re, re, im, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+            add_target("g/2", TF { mpfr_exp(re, x, RN); mpfr_sub(re, re, x, RN); mpfr_div_ui(re, re, 2, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+            add_target("2u", TF { mpfr_exp(re, x, RN); mpfr_sub(re, re, x, RN); mpfr_log(re, re, RN); mpfr_mul_ui(re, re, 2, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+            add_target("g^2", TF { mpfr_exp(re, x, RN); mpfr_sub(re, re, x, RN); mpfr_sqr(re, re, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+            add_target("x+lnW", TF { mpfr_exp(re, x, RN); mpfr_mul_ui(im, x, 2, RN); mpfr_sub(re, re, im, RN); mpfr_log(re, re, RN); mpfr_add(re, re, x, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+            add_target("e^x*W", TF { mpfr_exp(re, x, RN); mpfr_mul_ui(im, x, 2, RN); mpfr_sub(im, re, im, RN); mpfr_mul(re, re, im, RN); mpfr_set_zero(im, 1); (void)yu; (void)y; });
+        }
     } else {
         add_target("x+y", TF { mpfr_add(re, x, y, RN); mpfr_set_zero(im, 1); (void)yu; });
         add_target("x-y", TF { mpfr_sub(re, x, y, RN); mpfr_set_zero(im, 1); (void)yu; });
@@ -1183,6 +1203,15 @@ int main(int argc, char** argv)
         else if (a == "--real") REAL_ONLY = true;
         else if (a == "--inf") INF_MODE = true;
         else if (a == "--inf-search") INF_CSEARCH = true;
+        else if (a == "--probe") {      // --probe x1,x2[,y1,y2]: the test points (doubles; taken as exact numbers)
+            double v[4]; int nv = 0; const char* q0 = argv[++i];
+            while (nv < 4) { char* e; v[nv++] = strtod(q0, &e); if (e == q0 || *e != ',') { q0 = e; break; } q0 = e + 1; }
+            if ((nv != 2 && nv != 4) || *q0 != 0) { fprintf(stderr, "--probe x1,x2 or --probe x1,x2,y1,y2\n"); return 1; }
+            for (int k = 0; k < nv; k++) if (!(std::fabs(v[k]) > 1e-3 && std::fabs(v[k]) < 1e3) || v[k] == 1.0) { fprintf(stderr, "--probe: a test point must not be 0 or 1, and 1e-3 < |x| < 1e3\n"); return 1; }
+            PROBE[0][0] = v[0]; PROBE[0][1] = v[1];
+            if (nv == 4) { PROBE[1][0] = v[2]; PROBE[1][1] = v[3]; }
+            PROBE_SET = true;
+        }
         else if (a == "--drop-s") DROP_S = true;
         else if (a == "--noconfirm") CONFIRM = false;
         else if (a == "--only") only = argv[++i];
@@ -1248,6 +1277,12 @@ int main(int argc, char** argv)
     printf("EML table (Step 0): NP=%d vars=%d maxn=%d %s  tier 2: 113 bits, PEND=%.0f FS=%d  tier 3: %ld / %ld bits  threads=%d%s\n",
            NP, NVARS, N, REAL_ONLY ? (INF_MODE ? "extended reals (--inf)" : "real-only") : (INF_MODE ? "complex C_inf (--inf)" : "complex"),
            PEND, FS, (long)P1, (long)PMAX, threads, DROP_S ? "  S terms dropped" : "");
+    if (PROBE_SET) {
+        printf("test points (--probe): x = %.17g, %.17g", PROBE[0][0], PROBE[0][1]);
+        if (NVARS > 1) printf(";  y = %.17g, %.17g", PROBE[1][0], PROBE[1][1]);
+        printf("\n");
+        if (!UNDEF_TARGETS.empty()) printf("targets left out (not a real number at a test point): %s\n", UNDEF_TARGETS.c_str());
+    }
     if (hbits == 0) {
         double est = (NVARS == 0) ? 1.7e8 * std::pow(3.4, N - 19) : (NVARS == 1) ? 2.0e7 * std::pow(6.0, N - 11) : 2.4e7 * std::pow(9.0, N - 9);
         hbits = 20;

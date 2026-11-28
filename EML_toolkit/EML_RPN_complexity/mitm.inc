@@ -26,6 +26,8 @@ struct Zd { double re, im; };
 static const double U53 = 1.1102230246251565e-16;
 static const double TWOPI_D = 6.283185307179586476925286766559;
 
+static const char* M_TRACE = getenv("MITM_TRACE");   // (debug) name of a target whose look-up hits are printed
+static bool M_TINYFIX = !getenv("MITM_NOTINYFIX");   // exp of a difference below the resolution of 1 gives the child a displacement
 static int M_NT = 0, M_NMAX = 0, M_ZONE = -1, M_ESAMPLE = 0, M_SBITS = 31, M_SHOW = 3, M_NMIN = 0, M_KWIN = 0;
 static bool M_PRUNE = true;      // a node whose value is a value of a smaller level of the table is not followed (--noprune: it is)
 static bool M_EXACT = false;     // --exact: every branch of exp(exp(X)) = c, by running all terms X forward (X up to n-2 leaves)
@@ -185,9 +187,18 @@ static inline int step_g(int kind, const Cx<R>& r, double eb, int side, const Cx
         neb = d + 8 * u;
         Zd dw{ dside.re - dreq.z.re, dside.im - dreq.z.im };
         double nr = amx(r), ns = amx(sv), dwm = dreq.m + asumd(dside);
-        if (absb(nr, ns)) { dw.re -= (double)r.re; dw.im -= (double)r.im; dwm += asum(r); }
-        else if (absb(ns, nr)) { dw.re += (double)sv.re; dw.im += (double)sv.im; dwm += asum(sv); }
+        const bool rlo = absb(nr, ns), elo = !rlo && absb(ns, nr);
+        if (rlo) { dw.re -= (double)r.re; dw.im -= (double)r.im; dwm += asum(r); }
+        else if (elo) { dw.re += (double)sv.re; dw.im += (double)sv.im; dwm += asum(sv); }
+        // exp(a) - r below the resolution of 1: the digits of the child are 1 and the difference is
+        // what it has below them (the convention of the table for exp of a tiny value)
+        if (M_TINYFIX && conv && absb(amx(w), 1.0)) {
+            if (!rlo) { dw.re -= (double)r.re; dw.im -= (double)r.im; dwm += asum(r); }
+            if (!elo) { dw.re += (double)sv.re; dw.im += (double)sv.im; dwm += asum(sv); }
+            out = Cx<R>{ R(1.0), R(0.0) };
+        }
         dreq.z = zmul(zd_(out), dw); dreq.m = asum(out) * dwm;
+        if (M_TINYFIX && conv && dreq.m > 0 && dreq.m < 1e290 && !absb(dreq.m, amx(out))) return ST_DOUBT;   // not below the resolution of the digits: more digits
         return ST_OK;
     }
     if (kind == KV) {
@@ -208,6 +219,7 @@ static inline int step_g(int kind, const Cx<R>& r, double eb, int side, const Cx
         if (absb(nr, ns)) { d2.re += (double)r.re; d2.im += (double)r.im; dm2 += asum(r); }
         else if (absb(ns, nr)) { d2.re += (double)sv.re; d2.im += (double)sv.im; dm2 += asum(sv); }
         dreq.z = d2; dreq.m = dm2;
+        if (M_TINYFIX && conv && dreq.m > 0 && dreq.m < 1e290 && !absb(dreq.m, amx(out))) return ST_DOUBT;   // not below the resolution of the digits: more digits
         return ST_OK;
     }
     Cx<R> lw = clog_(r);
@@ -225,9 +237,16 @@ static inline int step_g(int kind, const Cx<R>& r, double eb, int side, const Cx
         neb = d + 8 * u;
         Zd dw{ dside.re - dl.re, dside.im - dl.im };
         double dwm = dlm + asumd(dside);
-        if (absb(nl, ns)) { dw.re -= (double)lw.re; dw.im -= (double)lw.im; dwm += asum(lw); }
-        else if (absb(ns, nl)) { dw.re += (double)sv.re; dw.im += (double)sv.im; dwm += asum(sv); }
+        const bool llo = absb(nl, ns), elo = !llo && absb(ns, nl);
+        if (llo) { dw.re -= (double)lw.re; dw.im -= (double)lw.im; dwm += asum(lw); }
+        else if (elo) { dw.re += (double)sv.re; dw.im += (double)sv.im; dwm += asum(sv); }
+        if (M_TINYFIX && conv && absb(amx(w), 1.0)) {               // as above, for exp(a) - Log W
+            if (!llo) { dw.re -= (double)lw.re; dw.im -= (double)lw.im; dwm += asum(lw); }
+            if (!elo) { dw.re += (double)sv.re; dw.im += (double)sv.im; dwm += asum(sv); }
+            out = Cx<R>{ R(1.0), R(0.0) };
+        }
         dreq.z = zmul(zd_(out), dw); dreq.m = asum(out) * dwm;
+        if (M_TINYFIX && conv && dreq.m > 0 && dreq.m < 1e290 && !absb(dreq.m, amx(out))) return ST_DOUBT;   // not below the resolution of the digits: more digits
         return ST_OK;
     }
     out = Cx<R>{ lw.re + sv.re, lw.im + sv.im };
@@ -253,6 +272,7 @@ static inline int step_g(int kind, const Cx<R>& r, double eb, int side, const Cx
     if (absb(nl, ns)) { d2.re += (double)lw.re; d2.im += (double)lw.im; dm2 += asum(lw); }
     else if (absb(ns, nl)) { d2.re += (double)sv.re; d2.im += (double)sv.im; dm2 += asum(sv); }
     dreq.z = d2; dreq.m = dm2;
+    if (M_TINYFIX && conv && dreq.m > 0 && dreq.m < 1e290 && !absb(dreq.m, amx(out))) return ST_DOUBT;      // as above
     return ST_OK;
 }
 
@@ -459,13 +479,14 @@ static XC class_chain(const MTarget& T, const MStep* st, int upto, int p, int fr
 
 struct alignas(64) MStat {
     unsigned long long req = 0, probes = 0, taghits = 0, dhits = 0, stored = 0, special = 0, dead_acc = 0;
+    unsigned long long tinyfix = 0, dnorm = 0;
     unsigned long long ref_ld = 0, ref_q = 0, ref_mp = 0, unres = 0, pzero = 0, cuts = 0, qrej = 0, qpass = 0;
     unsigned long long fw_pairs = 0, fw_quad = 0, fw_t3 = 0, fw_tiny = 0, fw_fail = 0, fw_hits = 0, zhits = 0;
     unsigned long long drej = 0, qdrej = 0, xdrop = 0, xkeep = 0, slp = 0, slh = 0, slreq = 0, qp3 = 0, qp4 = 0, prej = 0, ppass = 0, pcls = 0, qk_noq = 0, qk_dx = 0;
     unsigned long long fx_nodes = 0, fx_acc = 0, fx_t3 = 0, fx_dead = 0, fx_hits = 0, e2req = 0, e2hits = 0, pruned = 0, pr_t3 = 0, notnew = 0, fw_drop = 0;
     void add(const MStat& o)
     {
-        req += o.req; probes += o.probes; taghits += o.taghits; dhits += o.dhits; stored += o.stored; special += o.special;
+        req += o.req; probes += o.probes; taghits += o.taghits; dhits += o.dhits; stored += o.stored; special += o.special; tinyfix += o.tinyfix; dnorm += o.dnorm;
         dead_acc += o.dead_acc; ref_ld += o.ref_ld; ref_q += o.ref_q; ref_mp += o.ref_mp; unres += o.unres; pzero += o.pzero; cuts += o.cuts;
         qrej += o.qrej; qpass += o.qpass; fw_pairs += o.fw_pairs; fw_quad += o.fw_quad; fw_t3 += o.fw_t3; fw_tiny += o.fw_tiny;
         fw_fail += o.fw_fail; fw_hits += o.fw_hits; zhits += o.zhits;
@@ -894,6 +915,32 @@ static void mitm_arrays(int NT)
     }
     printf("search arrays for the levels 1..%d: %llu entries, look-up tables 2^%d and 2^%d slots (%.1f GB; keys by displacement %llu, keys marked U %llu), %.1f s, %.1f GB in use\n", NT,
            tot / 3, bits, cbits, (double)((8ULL << bits) + (8ULL << cbits)) / 1073741824.0, nB, nU, now() - t0, mem_gb());
+    if (getenv("MITM_TINYCOUNT")) {
+        // (diagnostic) entries whose exp, or whose Log, is below the resolution of 1 (2^-94) at a test point:
+        // a node made of one of each is a difference of two such numbers there.
+        printf("entries with exp below 2^-94 (E) and with Log below 2^-94, not exactly 0 without a displacement (L), per level and test point:\n");
+        for (int s2 = 1; s2 <= NT; s2++) {
+            unsigned long long nE[NP], nL[NP], nL0[NP];
+            for (int p = 0; p < NP; p++) nE[p] = nL[p] = nL0[p] = 0;
+            const Level& Lv = lev[s2];
+            for (size_t k = 0; k < ml[s2].n; k++) {
+                for (int p = 0; p < NP; p++) {
+                    if (ml[s2].f[k] & MF_E) { double m = amxd(ml[s2].E[k * NP + p]); if (m > 0 && m < MAB) { nE[p]++;
+                        if (nE[p] <= 3) { std::string tc; rpn(s2, (uint32_t)k, tc); printf("    E: level %d point %d  exp = %.3e  value = %.6g  %s\n", s2, p, m, ml[s2].V[k * NP + p].re, tc.c_str()); } } }
+                    if (ml[s2].f[k] & MF_L) {
+                        double m = amxd(ml[s2].L[k * NP + p]);
+                        double dl = (Lv.dx[k] != NOD) ? asumd(dZd(Lv.dL[Lv.dx[k]].z[p])) : 0;
+                        if (m > 0 && m < MAB) nL[p]++;
+                        else if (m == 0 && dl > 0) nL0[p]++;
+                        if (((m > 0 && m < MAB) || (m == 0 && dl > 0)) && nL[p] + nL0[p] <= 3) { std::string tc; rpn(s2, (uint32_t)k, tc); printf("    L: level %d point %d  Log = %.3e displacement %.3e  %s\n", s2, p, m, dl, tc.c_str()); }
+                    }
+                }
+            }
+            printf("  level %2d:", s2);
+            for (int p = 0; p < NP; p++) printf("  point %d: E %llu, L %llu (+ %llu with digits 0 and a displacement)", p, nE[p], nL[p], nL0[p]);
+            printf("\n");
+        }
+    }
     fflush(stdout);
 }
 
@@ -1194,7 +1241,10 @@ static void tier3_batch(const MCand* c, size_t n)
 static inline void emit(const MTarget& T, const MCand& c, MStat& S)
 {
     SQ_RK = SQ_EK = 0;
+    const bool trc = M_TRACE && T.name == M_TRACE;
+    if (trc) SQ_DEBUG = true;
     int r = stage_q(T, c);
+    if (trc) { SQ_DEBUG = false; printf("TRACE   stage_q = %d (bot %d pk %d len %d hole L%d#%u)\n", r, c.bot, c.pk, c.len, c.blev, c.bidx); }
     SQ_HIST[c.bot][SQ_RK][SQ_EK][r & 7]++;
     if (r == 3) S.qp3++;
     if (r == 4) S.qp4++;
@@ -1653,14 +1703,17 @@ static void side_loop(const Run& R, int tgt, int s, int kind, const Zd* val, dou
             if (!same) return;
             S.dhits++;
             if (b.disp[0] > 0) S.slh++;
-            if (b.clean && b.var == 0 && !quick(b.idx, e)) { S.prej++; return; }
+            const bool trc = M_TRACE && mt[tgt].name == M_TRACE;
+            if (trc) printf("TRACE hit s=%d kind=%d len=%d side: L%d#%u side%d  other: L%d#%u hk=%d pk=%d clean=%d  req v=(%.17g | %.17g) disp=(%.3e | %.3e) tol %.2e  entry dx=%d\n", s, kind, P.len, u, b.idx, side, cs, e, hk, pk, (int)b.clean,
+                            b.v[0].re, b.v[NP - 1].re, b.disp[0], b.disp[NP - 1], b.tol, (int)(LH.dx[e] != NOD));
+            if (b.clean && b.var == 0 && !quick(b.idx, e)) { S.prej++; if (trc) printf("TRACE   rejected by quick\n"); return; }
             S.ppass++;
             // an entry that is displaced from these digits by more than the request can be: not the request
             uint32_t dk = LH.dx[e];
             if (dk != NOD) {
                 for (int p = 0; p < NP; p++) {
                     double m = asumd(dZd(pk == PK_V ? LH.dV[dk].z[p] : LH.dE[dk].z[p]));
-                    if (m > 0 && m < MDLIM * amxd(b.v[p]) && m > 8 * b.disp[p]) { S.drej++; return; }
+                    if (m > 0 && m < MDLIM * amxd(b.v[p]) && m > 8 * b.disp[p]) { S.drej++; if (trc) printf("TRACE   rejected: entry displaced by %.3e at point %d, request by %.3e\n", m, p, b.disp[p]); return; }
                 }
             }
             MCand c;
@@ -1683,7 +1736,7 @@ static void side_loop(const Run& R, int tgt, int s, int kind, const Zd* val, dou
         Zd ch[NP], cz[NP];
         double cd[NP];
         double neb = 0;
-        bool doubt = false, dead = false;
+        bool doubt = false, dead = false, dnorm = false;
         int cutm = 0;
         const bool hasd = M.f[k] & MF_D;
         for (int p = 0; p < NP; p++) {
@@ -1722,8 +1775,16 @@ static void side_loop(const Run& R, int tgt, int s, int kind, const Zd* val, dou
                     nebp = d + 8 * U53;
                     double dwm = disp[p] + sd;
                     Zd dw{ sdz.re - del[p].re, sdz.im - del[p].im };
-                    if (absb(amxd(rv), amxd(Ea))) { dwm += nr; dw.re -= rv.re; dw.im -= rv.im; }
-                    else if (absb(amxd(Ea), amxd(rv))) { dwm += ns; dw.re += Ea.re; dw.im += Ea.im; }
+                    const bool rlo = absb(amxd(rv), amxd(Ea)), elo = !rlo && absb(amxd(Ea), amxd(rv));
+                    if (rlo) { dwm += nr; dw.re -= rv.re; dw.im -= rv.im; }
+                    else if (elo) { dwm += ns; dw.re += Ea.re; dw.im += Ea.im; }
+                    // exp(a) - r below the resolution of 1: the child is 1 + (exp(a) - r), and this
+                    // difference is what the child has below its digits (as the table has it for exp of a tiny value)
+                    if (M_TINYFIX && absb(std::max(std::fabs(wr), std::fabs(wi)), 1.0)) {
+                        if (!rlo) { dwm += nr; dw.re -= rv.re; dw.im -= rv.im; }
+                        if (!elo) { dwm += ns; dw.re += Ea.re; dw.im += Ea.im; }
+                        S.tinyfix++;
+                    }
                     if (dwm > 0) { cd[p] = asumd(ch[p]) * dwm; cz[p] = zmul(ch[p], dw); }
                 } else {
                     const Zd& Lb = M.L[k * NP + p];
@@ -1758,8 +1819,17 @@ static void side_loop(const Run& R, int tgt, int s, int kind, const Zd* val, dou
                 }
                 double dwm = disp[p] / mW[p] + sd, nl = asumd(logW[p]), ns = asumd(Ea);
                 Zd dw{ sdz.re - dlW[p].re, sdz.im - dlW[p].im };
-                if (absb(amxd(logW[p]), amxd(Ea))) { dwm += nl; dw.re -= logW[p].re; dw.im -= logW[p].im; }
-                else if (absb(amxd(Ea), amxd(logW[p]))) { dwm += ns; dw.re += Ea.re; dw.im += Ea.im; }
+                const bool llo = absb(amxd(logW[p]), amxd(Ea)), elo = !llo && absb(amxd(Ea), amxd(logW[p]));
+                if (llo) { dwm += nl; dw.re -= logW[p].re; dw.im -= logW[p].im; }
+                else if (elo) { dwm += ns; dw.re += Ea.re; dw.im += Ea.im; }
+                {   // exp(a) - Log W below the resolution of 1: as above
+                    const double twr = Ea.re - logW[p].re, twi = Ea.im - logW[p].im;
+                    if (M_TINYFIX && absb(std::max(std::fabs(twr), std::fabs(twi)), 1.0)) {
+                        if (!llo) { dwm += nl; dw.re -= logW[p].re; dw.im -= logW[p].im; }
+                        if (!elo) { dwm += ns; dw.re += Ea.re; dw.im += Ea.im; }
+                        S.tinyfix++;
+                    }
+                }
                 if (dwm > 0) { cd[p] = asumd(ch[p]) * dwm; cz[p] = zmul(ch[p], dw); }
             } else {
                 const Zd& Lb = M.L[k * NP + p];
@@ -1794,8 +1864,12 @@ static void side_loop(const Run& R, int tgt, int s, int kind, const Zd* val, dou
                 else if (absb(amxd(Lb), amxd(logW[p]))) { cd[p] += ns; cz[p].re += Lb.re; cz[p].im += Lb.im; }
             }
             neb = std::max(neb, nebp);
+            // what the child has below its digits is not below their resolution: its digits are not
+            // those of the table; the request is recomputed with more digits (with --clean: not a clean term)
+            if (M_TINYFIX && cd[p] > 0 && cd[p] < 1e290 && !absb(cd[p], amxd(ch[p]))) dnorm = true;
         }
         if (dead) continue;
+        if (dnorm && !doubt) { if (M_CLEAN) continue; doubt = true; S.dnorm++; }
         if (M_CLEAN && !doubt) { bool sl = false; for (int p = 0; p < NP; p++) if (cd[p] > 0) sl = true; if (sl) continue; }
         // the branches of exp(X) = Log(r*b) + 2 pi i k that are followed: k = 0; the neighbour when on the cut; |k| <= KWIN
         int nvp[NP], nvar = 1;
@@ -3529,6 +3603,7 @@ static SizeResult run_size(int n, const std::vector<int>& act, bool verbose)
             printf("      [pairs that met a plain request in double precision, compared with it in quadruple precision at once: not the same number %llu, recorded %llu; "
                    "requests not known in quadruple precision %llu]\n", ZQ_REJ.load(), ZQ_KEEP.load(), ZQ_NOQ.load());
         ZQ_REJ = 0; ZQ_KEEP = 0; ZQ_NOQ = 0;
+        if (tot.tinyfix || tot.dnorm) printf("      [steps where exp(a) - r is below the resolution of 1 (the child gets it as its displacement): %llu; steps recomputed because the displacement was not below the resolution of the digits: %llu]\n", tot.tinyfix, tot.dnorm);
         if (R.fmax > 0)
             printf("      [every branch: requests exp(exp(X)) = c stored %llu; terms run forward up to %d leaves: %.3e (recomputed %llu, in tier 3 %llu, not terms %llu), met a request %llu -> %llu]\n",
                    tot.e2req, R.fmax, (double)tot.fx_nodes, tot.fx_acc, tot.fx_t3, tot.fx_dead, tot.fx_hits, tot.e2hits);
