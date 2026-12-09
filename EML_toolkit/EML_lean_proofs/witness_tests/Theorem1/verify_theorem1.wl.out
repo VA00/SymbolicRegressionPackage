@@ -7,7 +7,7 @@ Lemma 3: L(z)                                       10 points   all exact
 Lemma 4: S(u,v), -Pi < Im v <= Pi                   20 points   all exact
 Lemma 7: M(u,v) = u v                               16 points   all exact
 Lemma 7: D(u,v) = u/v                               16 points   all exact
-Lemma 22: A(u,v) = u + v                             6 points   all exact
+Lemma 23: A(u,v) = u + v                             6 points   all exact
 Lemma 18: T(z)                                      10 points   all exact
 Lemma 5: N(z), |Im z| < Pi                           6 points   all exact
 Lemma 9: U(x) = x + i                                4 points   all exact
@@ -76,5 +76,5 @@ N::meprec: Internal precision limit $MaxExtraPrecision = 50. reached while evalu
 General::stop: Further output of N::meprec will be suppressed during this calculation.
 (c) 1, R(1), R(R(1)), ...: Calkin-Wilf, 13 terms    13 points   all exact
 
-eml nodes evaluated: 607770;  time 73 s
+eml nodes evaluated: 606870;  time 37 s
 RESULT: all checks exact.

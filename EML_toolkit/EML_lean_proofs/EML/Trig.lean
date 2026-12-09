@@ -5,8 +5,8 @@ public import EML.ExpLog
 /-!
 # Proof of Theorem 1, Step 7 (Lemmas 22–24): trigonometric functions and their inverses
 
-`A` adds two complex numbers (shift by the real constant `3`);
-then `cos`, `sin`, `tan`, `arcsin`, `arccos`, `arctan`,
+`cos`, `sin`, `tan` (Lemma 22); `A` adds two complex numbers by a shift with the real
+constant `3` (Lemma 23); `arcsin`, `arccos`, `arctan` (Lemma 24),
 including the endpoints `arcsin(±1)`, `arccos(±1)`.
 -/
 
@@ -18,10 +18,49 @@ open Complex Term
 
 variable {n : ℕ} {a : Fin n → ℂ} {s t : Term n} {u v : ℂ} {x y : ℝ}
 
+/-- `W_cos(x) := W_half(S(E(X(x)), N(E(X(N(x))))))`. -/
+def Wcos (t : Term n) : Term n := Whalf (S (E (X t)) (N (E (X (N t)))))
+
+/-- **Lemma 22** (cosine). `W_cos(x) = cos x` for every real `x`. -/
+theorem eval_Wcos (ht : eval t a = some (x : ℂ)) :
+    eval (Wcos t) a = some ((Real.cos x : ℝ) : ℂ) := by
+  -- `u = e^{ix}` and `v = e^{-ix}`, with `Im v = -sin x`
+  have hu := eval_E (eval_X ht)
+  have hv := eval_E (eval_X (eval_N_real ht))
+  have him : (exp (((-x : ℝ) : ℂ) * I)).im = -Real.sin x := by
+    rw [exp_ofReal_mul_I_im, Real.sin_neg]
+  have h1 := Real.neg_one_le_sin x
+  have h2 := Real.sin_le_one x
+  have hpi := Real.pi_gt_three
+  -- `N(v) = -v`, because `|Im v| ≤ 1 < π`
+  have hN := eval_N hv (by rw [him]; linarith) (by rw [him]; linarith)
+  -- `S(u, -v) = u + v = 2 cos x`, a real number (`u ≠ 0`, `Im(-v) = sin x`)
+  have hS := eval_S hu hN (exp_ne_zero _) (by rw [neg_im, him]; linarith)
+    (by rw [neg_im, him]; linarith)
+  have hS' : eval (S (E (X t)) (N (E (X (N t))))) a = some ((2 * Real.cos x : ℝ) : ℂ) :=
+    eval_congr hS (by push_cast; rw [sub_neg_eq_add, two_cos])
+  exact eval_congr (eval_Whalf hS') (by congr 1; ring)
+
+/-- `W_sin(x) := W_cos(W₋(x, π/2))`. -/
+def Wsin (t : Term n) : Term n := Wcos (Wsub t const_pi_half)
+
+/-- **Lemma 22** (sine). `W_sin(x) = sin x` for every real `x`. -/
+theorem eval_Wsin (ht : eval t a = some (x : ℂ)) :
+    eval (Wsin t) a = some ((Real.sin x : ℝ) : ℂ) :=
+  eval_congr (eval_Wcos (eval_Wsub ht eval_const_pi_half)) (by rw [Real.cos_sub_pi_div_two])
+
+/-- `W_tan(x) := W/(W_sin(x), W_cos(x))`. -/
+def Wtan (t : Term n) : Term n := Wdiv (Wsin t) (Wcos t)
+
+/-- **Lemma 22** (tangent). `W_tan(x) = tan x` for every real `x` with `cos x ≠ 0`. -/
+theorem eval_Wtan (ht : eval t a = some (x : ℂ)) (hx : Real.cos x ≠ 0) :
+    eval (Wtan t) a = some ((Real.tan x : ℝ) : ℂ) :=
+  eval_congr (eval_Wdiv (eval_Wsin ht) (eval_Wcos ht) hx) (by rw [Real.tan_eq_sin_div_cos])
+
 /-- `A(u, v) := S(S(S(3, N(u)), N(v)), 3)`. -/
 def A (s t : Term n) : Term n := S (S (S const_3 (N s)) (N t)) const_3
 
-/-- **Lemma 22.** If `|Im u| < π`, `|Im v| < π`, `u ≠ -3` and `u + v ≠ -3`,
+/-- **Lemma 23.** If `|Im u| < π`, `|Im v| < π`, `u ≠ -3` and `u + v ≠ -3`,
 then `A(u, v)` is defined and equals `u + v`. -/
 theorem eval_A (hs : eval s a = some u) (ht : eval t a = some v) (hu : |u.im| < Real.pi)
     (hv : |v.im| < Real.pi) (h₁ : u ≠ -3) (h₂ : u + v ≠ -3) : eval (A s t) a = some (u + v) := by
@@ -38,7 +77,7 @@ theorem eval_A (hs : eval s a = some u) (ht : eval t a = some v) (hu : |u.im| < 
     (by simp [Real.pi_pos]) (by simp [Real.pi_pos.le])
   exact eval_congr h3 (by ring)
 
-/-- **Lemma 22**, last sentence: the hypotheses hold whenever `|u| ≤ 1` and `|v| ≤ 1`. -/
+/-- **Lemma 23**, last sentence: the hypotheses hold whenever `|u| ≤ 1` and `|v| ≤ 1`. -/
 theorem eval_A_of_norm_le_one (hs : eval s a = some u) (ht : eval t a = some v)
     (hu : ‖u‖ ≤ 1) (hv : ‖v‖ ≤ 1) : eval (A s t) a = some (u + v) := by
   have h3 : ‖(-3 : ℂ)‖ = 3 := by simp
@@ -52,38 +91,6 @@ theorem eval_A_of_norm_le_one (hs : eval s a = some u) (ht : eval t a = some v)
     have := norm_add_le u v
     rw [h, h3] at this
     linarith
-
-/-- `W_cos(x) := W_half(A(E(X(x)), E(X(N(x)))))`. -/
-def Wcos (t : Term n) : Term n := Whalf (A (E (X t)) (E (X (N t))))
-
-/-- **Lemma 23** (cosine). `W_cos(x) = cos x` for every real `x`. -/
-theorem eval_Wcos (ht : eval t a = some (x : ℂ)) :
-    eval (Wcos t) a = some ((Real.cos x : ℝ) : ℂ) := by
-  -- `u = e^{ix}`, `v = e^{-ix}`, both of modulus `1`
-  have hu := eval_E (eval_X ht)
-  have hv := eval_E (eval_X (eval_N_real ht))
-  have hA := eval_A_of_norm_le_one hu hv (norm_exp_ofReal_mul_I x).le
-    (norm_exp_ofReal_mul_I (-x)).le
-  -- `A(u, v) = 2 cos x`, a real number
-  have hA' : eval (A (E (X t)) (E (X (N t)))) a = some ((2 * Real.cos x : ℝ) : ℂ) :=
-    eval_congr hA (by push_cast; rw [two_cos])
-  exact eval_congr (eval_Whalf hA') (by congr 1; ring)
-
-/-- `W_sin(x) := W_cos(W₋(x, π/2))`. -/
-def Wsin (t : Term n) : Term n := Wcos (Wsub t const_pi_half)
-
-/-- **Lemma 23** (sine). `W_sin(x) = sin x` for every real `x`. -/
-theorem eval_Wsin (ht : eval t a = some (x : ℂ)) :
-    eval (Wsin t) a = some ((Real.sin x : ℝ) : ℂ) :=
-  eval_congr (eval_Wcos (eval_Wsub ht eval_const_pi_half)) (by rw [Real.cos_sub_pi_div_two])
-
-/-- `W_tan(x) := W/(W_sin(x), W_cos(x))`. -/
-def Wtan (t : Term n) : Term n := Wdiv (Wsin t) (Wcos t)
-
-/-- **Lemma 23** (tangent). `W_tan(x) = tan x` for every real `x` with `cos x ≠ 0`. -/
-theorem eval_Wtan (ht : eval t a = some (x : ℂ)) (hx : Real.cos x ≠ 0) :
-    eval (Wtan t) a = some ((Real.tan x : ℝ) : ℂ) :=
-  eval_congr (eval_Wdiv (eval_Wsin ht) (eval_Wcos ht) hx) (by rw [Real.tan_eq_sin_div_cos])
 
 /-- `W_arcsin(x) := W₋(D{A[L(A{W_√[W₋(1, W_sqr(x))], X(x)}), 2i], i}, 2)`. -/
 def Warcsin (t : Term n) : Term n :=

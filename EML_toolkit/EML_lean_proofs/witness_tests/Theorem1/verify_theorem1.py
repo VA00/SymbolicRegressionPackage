@@ -89,7 +89,7 @@ Warcosh = lambda x: L(Wplus(x, Wsqrt(Wminus(Wsqr(x), one))))
 Wartanh = lambda x: Whalf(Wminus(L(Wplus(one, x)), L(Wminus(one, x))))
 # Step 7: Lemmas 22-24
 A = lambda u, v: S(S(S(three, N(u)), N(v)), three)
-Wcos = lambda x: Whalf(A(E(X(x)), E(X(N(x)))))
+Wcos = lambda x: Whalf(S(E(X(x)), N(E(X(N(x))))))
 Wsin = lambda x: Wcos(Wminus(x, PI2))
 Wtan = lambda x: Wdiv(Wsin(x), Wcos(x))
 Warcsin = lambda x: Wminus(D(A(L(A(Wsqrt(Wminus(one, Wsqr(x))), X(x))), twoi), img), two)

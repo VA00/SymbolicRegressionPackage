@@ -20,7 +20,7 @@ python verify_theorem1.py
 ```
 
 Next to each script is its output, in the file with `.out` added to the name of the script
-(Mathematica 15.0, Python 3.12, mpmath 1.3, macOS). A run takes from a quarter of a minute to
+(Mathematica 15.0, Python 3.12, mpmath 1.3; macOS, the two outputs in `Theorem1/` Linux). A run takes from a quarter of a minute to
 five minutes.
 
 No message of the Mathematica kernel is suppressed. The outputs of the `.wl` scripts contain a

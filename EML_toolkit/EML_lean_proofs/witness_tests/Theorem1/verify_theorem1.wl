@@ -127,7 +127,7 @@ R[x_] := Winv[Wplus[Wminus[Wx[two, Wfloor[x]], x], 1]];
 
 (* Step 7: Lemmas 22-24 *)
 A[u_, v_] := S[S[S[three, \[CapitalNu][u]], \[CapitalNu][v]], three];
-Wcos[x_] := Whalf[A[\[CapitalEpsilon][X[x]], \[CapitalEpsilon][X[\[CapitalNu][x]]]]];
+Wcos[x_] := Whalf[S[\[CapitalEpsilon][X[x]], \[CapitalNu][\[CapitalEpsilon][X[\[CapitalNu][x]]]]]];
 Wsin[x_] := Wcos[Wminus[x, pi2]];
 Wtan[x_] := Wdiv[Wsin[x], Wcos[x]];
 Warcsin[x_] := Wminus[\[CapitalDelta][A[L[A[Wsqrt[Wminus[1, Wsqr[x]]], X[x]]], twoi], img], two];
@@ -177,7 +177,7 @@ binary["Lemma 4: S(u,v), -Pi < Im v <= Pi", S, Subtract,
   Tuples[{{1, -2, I, 3 + 4 I}, {0, -5/2, I, 1 + I Pi, -1 - 3 I}}]];
 binary["Lemma 7: M(u,v) = u v", M, Times, Tuples[{{2, -3, I, 3 + 4 I}, {2, I, -I, 3 - 4 I}}]];
 binary["Lemma 7: D(u,v) = u/v", \[CapitalDelta], Divide, Tuples[{{2, -3, I, 3 + 4 I}, {2, I, -I, 3 - 4 I}}]];
-binary["Lemma 22: A(u,v) = u + v", A, Plus,
+binary["Lemma 23: A(u,v) = u + v", A, Plus,
   {{1, I}, {Exp[I/3], Exp[-I/3]}, {I/2, 2 I}, {-I Pi/2, 2 I}, {0, 0}, {-1, -1}}];
 unary["Lemma 18: T(z)", T, Tval, zs];
 unary["Lemma 5: N(z), |Im z| < Pi", \[CapitalNu], Minus, {0, 1, -7/3, 2 + 3 I, -4 - 31 I/10, 5 I/2}];

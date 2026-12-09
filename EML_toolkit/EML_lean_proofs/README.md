@@ -53,7 +53,7 @@ Lean 4.35.0 with Mathlib 4.35.0.
 | `EML/Arith.lean` | Lemmas 9-16: U, +, -, sqr, half, x, inv, /, avg |
 | `EML/UnitStep.lean` | Lemmas 17-20: X, T, the step function H, sqrt, hypot |
 | `EML/ExpLog.lean` | Lemma 21: sigma, pow, log, sinh, cosh, tanh, arsinh, arcosh, artanh |
-| `EML/Trig.lean` | Lemmas 22-24: A, cos, sin, tan, arcsin, arccos, arctan |
+| `EML/Trig.lean` | Lemmas 22-24: cos, sin, tan, A, arcsin, arccos, arctan |
 | `EML/Theorem1.lean` | Table 1, Table 2 and the statement `theorem1` |
 | `EML/CutPoints.lean` | nine single instances at points on the branch cut, e.g. H(0) = 1, arcsin(1) = pi/2; nothing depends on this file |
 | `EML/Complex/Semantics.lean` | Appendix A: values with the two infinities (`XC`), the operator of Table A.1 (`EMLop`), the value of a term (`evalX`) |
