@@ -152,7 +152,7 @@ theorem eval_wfloor (ht : eval t a = some (x : ℂ)) :
   have hr := eval_Wmul (eval_const_pi (a := a))
     (eval_Wsub eval_one_real (eval_Wmul eval_const_2_real ht))
   have h := eval_M (eval_U hr) (eval_const_i (a := a)) (ofReal_add_I_ne_zero _)
-    (ofReal_add_I_ne_one _) I_mem_slitPlane
+    (ofReal_add_I_ne_one _) I_ne_zero
   exact eval_congr h (by linear_combination I_sq)
 
 /-- **Corollary 25 (b).** For every real `x`, `W_⌊⌋(x)` is defined and equals the floor `⌊x⌋`. -/
@@ -186,7 +186,7 @@ theorem eval_Wfloor (ht : eval t a = some (x : ℂ)) :
     mem_slitPlane_iff.mpr (Or.inl (by simp))
   have h4 : eval (M const_i (S (wfloor t) (S (wfloor t) one))) a
       = some (((2 * Real.pi * ⌊x⌋ : ℝ) : ℂ) + I) :=
-    eval_congr (eval_M (eval_const_i (a := a)) h3 I_ne_zero (ne_one_of_im_ne_zero (by simp)) hslit)
+    eval_congr (eval_M (eval_const_i (a := a)) h3 I_ne_zero (ne_one_of_im_ne_zero (by simp)) (slitPlane_ne_zero hslit))
       (by linear_combination (-((2 * Real.pi * ⌊x⌋ : ℝ) : ℂ)) * I_sq)
   -- `S(2π⌊x⌋ + i, i) = 2π⌊x⌋`
   have h5 : eval (S (M const_i (S (wfloor t) (S (wfloor t) one))) const_i) a

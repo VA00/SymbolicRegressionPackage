@@ -67,7 +67,7 @@ theorem eval_Wsqr (ht : eval t a = some (x : ℂ)) :
     (by simp; linarith [Real.pi_pos]) (by simp; linarith [Real.pi_gt_three])
   -- `M(x+i, x-i) = x² + 1`
   have hM := eval_M hU hS (ofReal_add_I_ne_zero x) (ofReal_add_I_ne_one x)
-    (mem_slitPlane_of_im_ne_zero (by norm_num))
+    (ne_zero_of_im_ne_zero (by norm_num))
   have hM' : eval (M (U t) (S (U t) const_2i)) a = some ((x ^ 2 + 1 : ℝ) : ℂ) :=
     eval_congr hM (by push_cast; linear_combination (-1 : ℂ) * I_sq)
   exact eval_congr (eval_Wsub hM' eval_one_real) (by push_cast; ring)
@@ -79,9 +79,9 @@ def Whalf (t : Term n) : Term n := S (D (U t) const_2) (D const_i const_2)
 theorem eval_Whalf (ht : eval t a = some (x : ℂ)) :
     eval (Whalf t) a = some ((x / 2 : ℝ) : ℂ) := by
   have h1 := eval_D (eval_U ht) eval_const_2 (ofReal_add_I_ne_zero x) (ofReal_add_I_ne_one x)
-    (ofNat_mem_slitPlane 2)
+    two_ne_zero
   have h2 := eval_D (eval_const_i (a := a)) eval_const_2 I_ne_zero (ne_one_of_im_ne_zero (by simp))
-    (ofNat_mem_slitPlane 2)
+    two_ne_zero
   have h3 := eval_S h1 h2 (div_ne_zero (ofReal_add_I_ne_zero x) two_ne_zero)
     (by simp; linarith [Real.pi_pos]) (by simp; linarith [Real.pi_gt_three])
   exact eval_congr h3 (by push_cast; ring)

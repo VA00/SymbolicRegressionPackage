@@ -25,7 +25,7 @@ def X (t : Term n) : Term n := S (M (U t) const_i) const_neg
 theorem eval_X (ht : eval t a = some (x : ℂ)) : eval (X t) a = some (x * I) := by
   -- `M(x+i, i) = (x+i) i = ix - 1`
   have hM := eval_M (eval_U ht) eval_const_i (ofReal_add_I_ne_zero x) (ofReal_add_I_ne_one x)
-    I_mem_slitPlane
+    I_ne_zero
   -- `S(ix-1, -1) = ix`
   have hS := eval_S hM eval_const_neg (mul_ne_zero (ofReal_add_I_ne_zero x) I_ne_zero)
     (by simp [Real.pi_pos]) (by simp [Real.pi_pos.le])
@@ -120,7 +120,7 @@ theorem eval_tau (ht : eval t a = some (x : ℂ)) :
 theorem eval_wH (ht : eval t a = some (x : ℂ)) :
     eval (wH t) a = some (-1 + ((-x / (1 + x ^ 2) : ℝ) : ℂ) * I) :=
   eval_congr (eval_M (eval_U (eval_tau ht)) eval_const_i (ofReal_add_I_ne_zero _)
-    (ofReal_add_I_ne_one _) I_mem_slitPlane) (by linear_combination I_sq)
+    (ofReal_add_I_ne_one _) I_ne_zero) (by linear_combination I_sq)
 
 /-- **Lemma 19.** For every real `x`, `H(x)` is defined, `H(x) = 0` for `x < 0`
 and `H(x) = 1` for `x ≥ 0`. -/
@@ -159,8 +159,8 @@ theorem eval_H (ht : eval t a = some (x : ℂ)) :
   have hc : (2 * (I * Real.pi) : ℂ) ∈ slitPlane :=
     mem_slitPlane_of_im_ne_zero (by simp [Real.pi_ne_zero])
   have hc0 : (2 * (I * Real.pi) : ℂ) ≠ 0 := slitPlane_ne_zero hc
-  have hDT := eval_D hT eval_const_2ipi hT0 hT1 hc
-  have hDL := eval_D hL eval_const_2ipi hL0 hL1 hc
+  have hDT := eval_D hT eval_const_2ipi hT0 hT1 hc0
+  have hDL := eval_D hL eval_const_2ipi hL0 hL1 hc0
   -- the strip condition for the final subtraction: `Im b = -ln|w| / (2π)`
   have h2pi : (0 : ℝ) < 2 * Real.pi := by positivity
   have hb : (Lval w / (2 * (I * Real.pi))).im = -Real.log ‖w‖ / (2 * Real.pi) := by

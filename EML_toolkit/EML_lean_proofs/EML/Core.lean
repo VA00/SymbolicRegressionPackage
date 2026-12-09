@@ -129,6 +129,12 @@ theorem eval_S_defined (hs : eval s a = some u) (ht : eval t a = some v) (hu : u
   have h := eval_eml (eval_L hs hu) (eval_E ht) (exp_ne_zero _)
   exact eval_congr h (by rw [exp_Lval hu])
 
+/-- Lemma 4 for every `v`: for `u ≠ 0`, `S(u,v)` is defined and equals `u - v` up to an integer
+multiple of `2πi` (the unwinding number of `v`, by (F2)). -/
+theorem eval_S_mod (hs : eval s a = some u) (ht : eval t a = some v) (hu : u ≠ 0) :
+    ∃ k : ℤ, eval (S s t) a = some (u - v + k * (2 * Real.pi * I)) :=
+  ⟨⌈(v.im - Real.pi) / (2 * Real.pi)⌉, eval_congr (eval_S_defined hs ht hu) (by rw [F2]; ring)⟩
+
 /-- **Lemma 4.** If `u ≠ 0` and `-π < Im v ≤ π`, then `S(u,v) = u - v`. -/
 theorem eval_S (hs : eval s a = some u) (ht : eval t a = some v) (hu : u ≠ 0)
     (h₁ : -Real.pi < v.im) (h₂ : v.im ≤ Real.pi) : eval (S s t) a = some (u - v) :=
@@ -169,6 +175,21 @@ theorem eval_N (ht : eval t a = some z) (h₁ : -Real.pi < z.im) (h₂ : z.im < 
 /-- Lemma 5 for a real argument, including `x = 0`. -/
 theorem eval_N_real (ht : eval t a = some (x : ℂ)) : eval (N t) a = some ((-x : ℝ) : ℂ) :=
   eval_congr (eval_N ht (neg_pi_lt_ofReal_im x) (ofReal_im_lt_pi x)) (ofReal_neg x).symm
+
+/-- Lemma 5 for every `z`: `N(z)` is defined and equals `-z` up to an integer multiple of `2πi`.
+The three subtractions have the non-zero first arguments `e - 1`, `e`, `1`. -/
+theorem eval_N_mod (ht : eval t a = some z) :
+    ∃ m : ℤ, eval (N t) a = some (-z + m * (2 * Real.pi * I)) := by
+  have he : ((Real.exp 1 : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.exp_pos 1).ne'
+  have he1 : ((Real.exp 1 : ℝ) : ℂ) - 1 ≠ 0 :=
+    sub_ne_zero.mpr (ofReal_ne_one.mpr (by
+      have := Real.add_one_lt_exp (x := 1) one_ne_zero; linarith))
+  have h0 : eval (S const_e one) a = some (((Real.exp 1 : ℝ) : ℂ) - 1) :=
+    eval_S eval_const_e eval_one he (by simp [Real.pi_pos]) (by simp [Real.pi_pos.le])
+  obtain ⟨k₁, h1⟩ := eval_S_mod h0 ht he1
+  obtain ⟨k₂, h2⟩ := eval_S_mod eval_const_e h1 he
+  obtain ⟨k₃, h3⟩ := eval_S_mod eval_one h2 one_ne_zero
+  exact ⟨k₁ - k₂ + k₃, eval_congr h3 (by push_cast; ring)⟩
 
 /-! ## Step 3: constants, products and quotients of non-zero numbers -/
 
@@ -213,25 +234,25 @@ def M (s t : Term n) : Term n := E (S (L s) (N (L t)))
 /-- `D(u, v) := E(S(L(u), L(v)))`. -/
 def D (s t : Term n) : Term n := E (S (L s) (L t))
 
-/-- **Lemma 7** (products). For `u ∉ {0, 1}` and `v ∉ (-∞, 0]`, `M(u,v)` is defined
-and `M(u,v) = u v`. (`slitPlane` is Mathlib's name for `ℂ ∖ (-∞, 0]`.) -/
+/-- **Lemma 7** (products), with the weaker hypothesis `v ≠ 0` in place of `v ∉ (-∞, 0]`.
+For `u ∉ {0, 1}` and `v ≠ 0`, `M(u,v)` is defined and `M(u,v) = u v`:
+`S` and `N` are exact up to multiples of `2πi`, which `exp` removes. -/
 theorem eval_M (hs : eval s a = some u) (ht : eval t a = some v) (hu0 : u ≠ 0) (hu1 : u ≠ 1)
-    (hv : v ∈ slitPlane) : eval (M s t) a = some (u * v) := by
-  have hv0 : v ≠ 0 := slitPlane_ne_zero hv
-  obtain ⟨hi1, hi2⟩ := Lval_im_of_mem_slitPlane hv
-  have hN := eval_N (eval_L ht hv0) hi1 hi2
-  have hS := eval_S (eval_L hs hu0) hN (Lval_ne_zero hu0 hu1)
-    (by simp; linarith) (by simp; linarith)
-  exact eval_congr (eval_E hS) (by rw [sub_neg_eq_add, exp_add, exp_Lval hu0, exp_Lval hv0])
+    (hv0 : v ≠ 0) : eval (M s t) a = some (u * v) := by
+  obtain ⟨m, hN⟩ := eval_N_mod (eval_L ht hv0)
+  obtain ⟨k, hS⟩ := eval_S_mod (eval_L hs hu0) hN (Lval_ne_zero hu0 hu1)
+  refine eval_congr (eval_E hS) ?_
+  have h : Lval u - (-Lval v + m * (2 * Real.pi * I)) + k * (2 * Real.pi * I)
+      = Lval u + Lval v + ((k - m : ℤ) : ℂ) * (2 * Real.pi * I) := by push_cast; ring
+  rw [h, exp_add, exp_add, exp_Lval hu0, exp_Lval hv0, exp_int_mul_two_pi_mul_I, mul_one]
 
-/-- **Lemma 7** (quotients). For `u ∉ {0, 1}` and `v ∉ (-∞, 0]`, `D(u,v)` is defined
-and `D(u,v) = u / v`. -/
+/-- **Lemma 7** (quotients), with the weaker hypothesis `v ≠ 0`.
+For `u ∉ {0, 1}` and `v ≠ 0`, `D(u,v)` is defined and `D(u,v) = u / v`. -/
 theorem eval_D (hs : eval s a = some u) (ht : eval t a = some v) (hu0 : u ≠ 0) (hu1 : u ≠ 1)
-    (hv : v ∈ slitPlane) : eval (D s t) a = some (u / v) := by
-  have hv0 : v ≠ 0 := slitPlane_ne_zero hv
-  obtain ⟨hi1, hi2⟩ := Lval_im_of_mem_slitPlane hv
-  have hS := eval_S (eval_L hs hu0) (eval_L ht hv0) (Lval_ne_zero hu0 hu1) hi1 hi2.le
-  exact eval_congr (eval_E hS) (by rw [exp_sub, exp_Lval hu0, exp_Lval hv0])
+    (hv0 : v ≠ 0) : eval (D s t) a = some (u / v) := by
+  obtain ⟨k, hS⟩ := eval_S_mod (eval_L hs hu0) (eval_L ht hv0) (Lval_ne_zero hu0 hu1)
+  refine eval_congr (eval_E hS) ?_
+  rw [exp_add, exp_sub, exp_Lval hu0, exp_Lval hv0, exp_int_mul_two_pi_mul_I, mul_one]
 
 /-- `-iπ := eml(1, N(E(e)))`. -/
 def const_minus_ipi : Term n := eml one (N (E const_e))
@@ -271,7 +292,7 @@ theorem eval_const_i : eval (const_i : Term n) a = some I := by
   have h0 : -((Real.pi : ℂ) * I) ≠ 0 := ne_zero_of_im_ne_zero (by simp [Real.pi_ne_zero])
   have h1 : -((Real.pi : ℂ) * I) ≠ 1 := ne_one_of_im_ne_zero (by simp [Real.pi_ne_zero])
   -- `D(-iπ, 2) = -iπ/2`
-  have hD := eval_D (eval_const_minus_ipi (a := a)) eval_const_2 h0 h1 (ofNat_mem_slitPlane 2)
+  have hD := eval_D (eval_const_minus_ipi (a := a)) eval_const_2 h0 h1 two_ne_zero
   have him : (-((Real.pi : ℂ) * I) / 2).im = -(Real.pi / 2) := by simp; ring
   -- `N(-iπ/2) = iπ/2`, because `Im = -π/2` lies in `(-π, π)`
   have hN := eval_N hD (by rw [him]; linarith [Real.pi_pos]) (by rw [him]; linarith [Real.pi_pos])
@@ -284,29 +305,29 @@ theorem eval_const_i : eval (const_i : Term n) a = some I := by
 /-- **Lemma 8**: `M(i, -iπ)` has the value `π`. -/
 theorem eval_const_pi : eval (const_pi : Term n) a = some (Real.pi : ℂ) := by
   have h := eval_M (eval_const_i (a := a)) eval_const_minus_ipi I_ne_zero
-    (ne_one_of_im_ne_zero (by simp)) (mem_slitPlane_of_im_ne_zero (by simp [Real.pi_ne_zero]))
+    (ne_one_of_im_ne_zero (by simp)) (ne_zero_of_im_ne_zero (by simp [Real.pi_ne_zero]))
   exact eval_congr h (by linear_combination (-(Real.pi : ℂ)) * I_sq)
 
 /-- **Lemma 8**: `D(π, 2)` has the value `π/2`. -/
 theorem eval_const_pi_half : eval (const_pi_half : Term n) a = some ((Real.pi / 2 : ℝ) : ℂ) := by
   have h := eval_D (eval_const_pi (a := a)) eval_const_2 (ofReal_ne_zero.mpr Real.pi_ne_zero)
     (ofReal_ne_one.mpr (by linarith [Real.pi_gt_three] : (1 : ℝ) < Real.pi).ne')
-    (ofNat_mem_slitPlane 2)
+    two_ne_zero
   exact eval_congr h (by push_cast; rfl)
 
 /-- **Lemma 8**: `M(2, i)` has the value `2i`. -/
 theorem eval_const_2i : eval (const_2i : Term n) a = some (2 * I) :=
-  eval_M eval_const_2 eval_const_i two_ne_zero (by norm_num) I_mem_slitPlane
+  eval_M eval_const_2 eval_const_i two_ne_zero (by norm_num) I_ne_zero
 
 /-- **Lemma 8**: `M(i, π)` has the value `iπ`. -/
 theorem eval_const_ipi : eval (const_ipi : Term n) a = some (I * Real.pi) :=
   eval_M eval_const_i eval_const_pi I_ne_zero (ne_one_of_im_ne_zero (by simp))
-    (ofReal_mem_slitPlane.mpr Real.pi_pos)
+    (ofReal_ne_zero.mpr Real.pi_ne_zero)
 
 /-- **Lemma 8**: `M(2, iπ)` has the value `2πi`. -/
 theorem eval_const_2ipi : eval (const_2ipi : Term n) a = some (2 * (I * Real.pi)) :=
   eval_M eval_const_2 eval_const_ipi two_ne_zero (by norm_num)
-    (mem_slitPlane_of_im_ne_zero (by simp [Real.pi_ne_zero]))
+    (ne_zero_of_im_ne_zero (by simp [Real.pi_ne_zero]))
 
 /-- The remark after Lemma 8: the closed term `L(-1)` has the same value `-iπ`.
 It is not used in the witnesses. -/

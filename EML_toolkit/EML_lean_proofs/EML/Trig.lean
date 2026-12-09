@@ -132,7 +132,7 @@ theorem eval_Warcsin (ht : eval t a = some (x : ℂ)) (h₁ : -1 ≤ x) (h₂ : 
   have hpos2 : 0 < θ + 2 := by linarith [Real.pi_lt_four]
   have him2 : ((θ : ℂ) * I + 2 * I).im = θ + 2 := by simp
   have hD := eval_D hA2 eval_const_i (ne_zero_of_im_ne_zero (by rw [him2]; exact hpos2.ne'))
-    (ne_one_of_im_ne_zero (by rw [him2]; exact hpos2.ne')) I_mem_slitPlane
+    (ne_one_of_im_ne_zero (by rw [him2]; exact hpos2.ne')) I_ne_zero
   have hD' : eval (D (A (L (A (Wsqrt (Wsub one (Wsqr t))) (X t))) const_2i) const_i) a
       = some ((θ + 2 : ℝ) : ℂ) :=
     eval_congr hD (by push_cast; field_simp)
