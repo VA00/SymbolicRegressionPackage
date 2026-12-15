@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-Figure 1: EML dependency graph — spiral embedding + adjacency matrix.
+EML dependency graph — spiral embedding + adjacency matrix.
 
-Self-contained script. Reads rust_verify.log, generates:
-  graph_spiral.{png,pdf}       Spiral graph (matplotlib, Bezier edges)
-  graph_spiral.tex             Spiral graph (standalone TikZ)
-  adjacency_matrix.{png,pdf}   Adjacency matrix (matplotlib)
+Self-contained script. Reads rust_verify_2.log, generates:
+  graph_spiral.{png,pdf}          Spiral graph (matplotlib, Bezier edges)
+  Fig1_graph_spiral.tex           Spiral graph (standalone TikZ)
+  SI_adjacency_matrix.{png,pdf}   Adjacency matrix (matplotlib)
 
 Both figures share the same log, color scheme, labels, and node ordering.
 
 Requirements: Python 3.10+, numpy, matplotlib, networkx
-TikZ compilation: pdflatex graph_spiral.tex
+TikZ compilation: pdflatex Fig1_graph_spiral.tex
 
 Usage:
     python gen_fig1.py                                   # default paths
-    python gen_fig1.py rust_verify.log output_dir/       # custom paths
+    python gen_fig1.py rust_verify_2.log output_dir/     # custom paths
 """
 import re
 import sys
@@ -33,7 +33,7 @@ TEST_CONSTANTS = {"EulerGamma", "Glaisher"}
 
 
 def parse_log(filepath):
-    """Parse rust_verify.log and extract discoveries in order.
+    """Parse the log of rust_verify and extract discoveries in order.
 
     Returns (primitives, discoveries) where:
         primitives = list of primitive names
@@ -372,7 +372,7 @@ def render_spiral_tikz(G, ordered_nodes, positions, r_circle, outdir, ts):
     # TeX display names (ISO 80000-2 for inverse functions)
     # Compact forms using \smash, \! and scriptsize stacking for long labels
     TEX_NAMES = {
-        'EML':     r'$\operatorname{eml}$',
+        'EML':     r'$\operatorname{EML}$',
         '1':       r'$1$',
         'e':       r'$e$',
         '\u22121': r'$\!-\!1$',
@@ -484,6 +484,9 @@ def render_spiral_tikz(G, ordered_nodes, positions, r_circle, outdir, ts):
         leading = fontsize_pt + 4
         fontcmd = (f'\\fontsize{{{fontsize_pt}}}{{{leading}}}'
                    r'\selectfont')
+        if node == 'EML':
+            # the capitals are wider than the other three-letter labels
+            fontcmd = r'\fontsize{17.28}{21}\selectfont'
 
         lines.append(f'\\node[mynode, fill={fill_name}, draw={ec_name}, '
                      f'text height={th:.1f}pt, text depth=0pt] '
@@ -707,7 +710,7 @@ def render_adjacency_matrix(primitives, discoveries, outdir, ts):
 
 # ======================== MAIN ========================
 def main():
-    logfile = sys.argv[1] if len(sys.argv) > 1 else 'rust_verify.log'
+    logfile = sys.argv[1] if len(sys.argv) > 1 else 'rust_verify_2.log'
     outdir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('.')
 
     primitives, discoveries = parse_log(logfile)

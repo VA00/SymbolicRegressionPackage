@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Figure 1: Spiral dependency graph of elementary functions from EML.
+Spiral dependency graph of elementary functions from EML (earlier version
+of the spiral part of gen_fig1.py).
 
-Self-contained script. Reads rust_verify.log, generates:
+Self-contained script. Reads rust_verify_2.log, generates:
   - graph_spiral.png   (raster, 250 dpi, matplotlib/Bezier edges)
   - graph_spiral.pdf   (vector, matplotlib/Bezier edges)
   - graph_spiral.tex   (standalone TikZ, circular arc edges)
@@ -11,7 +12,7 @@ Requirements: Python 3.10+, numpy, matplotlib, networkx
 
 Usage:
     python gen_spiral_graph.py                          # default paths
-    python gen_spiral_graph.py rust_verify.log output/  # custom paths
+    python gen_spiral_graph.py rust_verify_2.log output/  # custom paths
 
 TikZ compilation:
     pdflatex graph_spiral.tex
@@ -71,7 +72,7 @@ DISPLAY_NAMES = {
 
 
 def parse_log(filepath):
-    """Parse rust_verify.log and extract discoveries in order.
+    """Parse the log of rust_verify and extract discoveries in order.
 
     Returns (primitives, discoveries) where:
         primitives = list of primitive names
@@ -517,7 +518,7 @@ def render_tikz(G, ordered_nodes, positions, r_circle, outdir, ts):
 
 # ======================== MAIN ========================
 def main():
-    logfile = sys.argv[1] if len(sys.argv) > 1 else 'rust_verify.log'
+    logfile = sys.argv[1] if len(sys.argv) > 1 else 'rust_verify_2.log'
     outdir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('.')
 
     primitives, discoveries = parse_log(logfile)
