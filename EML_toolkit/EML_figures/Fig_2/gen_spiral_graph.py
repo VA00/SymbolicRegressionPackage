@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Spiral dependency graph of elementary functions from EML (earlier version
-of the spiral part of gen_fig1.py).
+of the spiral part of gen_fig2.py).
 
 Self-contained script. Reads rust_verify_2.log, generates:
   - graph_spiral.png   (raster, 250 dpi, matplotlib/Bezier edges)

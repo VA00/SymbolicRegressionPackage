@@ -1,13 +1,13 @@
-# Figure 2: EML trees
+# Figure 3: EML trees
 
 This directory contains the script that generates the standalone LaTeX/TikZ
-source for Fig. 2.
+source for Fig. 3.
 
 ## Files
 
-- `fig2_trees.py`: generator script
-- `Fig2_trees.tex`: generated standalone LaTeX file
-- `Fig2_trees.pdf`: generated PDF after LaTeX compilation
+- `fig3_trees.py`: generator script
+- `Fig3_trees.tex`: generated standalone LaTeX file
+- `Fig3_trees.pdf`: generated PDF after LaTeX compilation
 
 ## Requirements
 
@@ -22,14 +22,14 @@ source for Fig. 2.
 Run in this directory:
 
 ```powershell
-python3 fig2_trees.py
+python3 fig3_trees.py
 ```
 
-This writes `Fig2_trees.tex` in the same directory.
+This writes `Fig3_trees.tex` in the same directory.
 
 
 ## Compile the PDF
 
 ```powershell
-pdflatex  Fig2_trees.tex
+pdflatex Fig3_trees.tex
 ```

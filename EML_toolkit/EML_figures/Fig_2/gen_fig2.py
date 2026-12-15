@@ -3,18 +3,18 @@
 EML dependency graph — spiral embedding + adjacency matrix.
 
 Self-contained script. Reads rust_verify_2.log, generates:
-  graph_spiral.{png,pdf}          Spiral graph (matplotlib, Bezier edges)
-  Fig1_graph_spiral.tex           Spiral graph (standalone TikZ)
-  SI_adjacency_matrix.{png,pdf}   Adjacency matrix (matplotlib)
+  graph_spiral.{png,pdf}             Spiral graph (matplotlib, Bezier edges)
+  Fig2a_graph_spiral.tex             Spiral graph (standalone TikZ, Fig. 2a)
+  Fig2b_adjacency_matrix.{png,pdf}   Adjacency matrix (matplotlib, Fig. 2b)
 
 Both figures share the same log, color scheme, labels, and node ordering.
 
 Requirements: Python 3.10+, numpy, matplotlib, networkx
-TikZ compilation: pdflatex Fig1_graph_spiral.tex
+TikZ compilation: pdflatex Fig2a_graph_spiral.tex
 
 Usage:
-    python gen_fig1.py                                   # default paths
-    python gen_fig1.py rust_verify_2.log output_dir/     # custom paths
+    python gen_fig2.py                                   # default paths
+    python gen_fig2.py rust_verify_2.log output_dir/     # custom paths
 """
 import re
 import sys
@@ -542,7 +542,7 @@ def render_spiral_tikz(G, ordered_nodes, positions, r_circle, outdir, ts):
     Path(tikz_ts).write_text(tikz_text, encoding='utf-8')
     print(f"TikZ saved: {tikz_ts}")
 
-    tikz_canonical = outdir / 'Fig1_graph_spiral.tex'
+    tikz_canonical = outdir / 'Fig2a_graph_spiral.tex'
     Path(tikz_canonical).write_text(tikz_text, encoding='utf-8')
     print(f"TikZ saved: {tikz_canonical}")
 
@@ -698,13 +698,13 @@ def render_adjacency_matrix(primitives, discoveries, outdir, ts):
                     dpi=300 if suffix == 'png' else None, bbox_inches='tight')
         print(f"Saved: {path}")
 
-    fig.savefig(str(outdir / 'SI_adjacency_matrix.png'), dpi=300,
+    fig.savefig(str(outdir / 'Fig2b_adjacency_matrix.png'), dpi=300,
                 bbox_inches='tight')
     try:
-        fig.savefig(str(outdir / 'SI_adjacency_matrix.pdf'), bbox_inches='tight')
-        print(f"Saved: {outdir / 'SI_adjacency_matrix.pdf'}")
+        fig.savefig(str(outdir / 'Fig2b_adjacency_matrix.pdf'), bbox_inches='tight')
+        print(f"Saved: {outdir / 'Fig2b_adjacency_matrix.pdf'}")
     except PermissionError:
-        print(f"SKIPPED (locked): SI_adjacency_matrix.pdf")
+        print(f"SKIPPED (locked): Fig2b_adjacency_matrix.pdf")
     plt.close()
 
 

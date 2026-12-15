@@ -378,8 +378,8 @@ def build_document() -> str:
 
 
 def main() -> None:
-    default_output = Path(__file__).resolve().with_name("Fig2_trees.tex")
-    parser = argparse.ArgumentParser(description="Generate a camera-ready Fig. 2 EML tree figure.")
+    default_output = Path(__file__).resolve().with_name("Fig3_trees.tex")
+    parser = argparse.ArgumentParser(description="Generate a camera-ready Fig. 3 EML tree figure.")
     parser.add_argument(
         "--output",
         type=Path,

@@ -6,7 +6,7 @@ This directory is self-contained. Source files:
   rust_verify_2.log      Input data: the EML bootstrapping chain found by rust_verify
                          with --explain --branch-aware-witness (a copy of
                          rust_verify/EML_verification/rust_verify_2.log)
-  gen_fig1.py            Generator of both figures (Python)
+  gen_fig2.py            Generator of both panels of Fig. 2 (Python)
   gen_spiral_graph.py    Earlier version of the spiral part alone
 
 Everything else is generated output.
@@ -22,16 +22,16 @@ Requirements
 
 Generating the figures
 ----------------------
-  cd Fig_1
-  python gen_fig1.py
-  pdflatex Fig1_graph_spiral.tex
+  cd Fig_2
+  python gen_fig2.py
+  pdflatex Fig2a_graph_spiral.tex
 
 Outputs (in the same directory):
 
-  Fig1_graph_spiral.tex      Spiral graph, standalone TikZ (circular arc edges);
-                             its PDF is the figure of the article
-  SI_adjacency_matrix.pdf    Adjacency matrix (matplotlib); the figure of the article
-  SI_adjacency_matrix.png    The same, raster (300 dpi)
+  Fig2a_graph_spiral.tex     Spiral graph, standalone TikZ (circular arc edges);
+                             its PDF is Fig. 2a of the article
+  Fig2b_adjacency_matrix.pdf Adjacency matrix (matplotlib); Fig. 2b of the article
+  Fig2b_adjacency_matrix.png The same, raster (300 dpi)
   graph_spiral.png, .pdf     Spiral graph drawn by matplotlib (Bezier edges)
 
 Timestamped copies (e.g. graph_spiral_20260302_131617.png) are also saved
@@ -40,10 +40,10 @@ for version tracking.
 
 Custom paths
 ------------
-  python gen_fig1.py <logfile> <output_dir>
+  python gen_fig2.py <logfile> <output_dir>
 
 Example:
-  python gen_fig1.py rust_verify_2.log ../../../../figures/
+  python gen_fig2.py rust_verify_2.log ../../../../figures/
 
 
 Design notes

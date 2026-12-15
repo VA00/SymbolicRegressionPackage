@@ -1,0 +1,69 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usetikzlibrary{arrows.meta}
+
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\newcommand{\T}{\mathsf{T}}
+
+\begin{document}
+\begin{tikzpicture}[
+    plane axis/.style={->,>={Stealth[length=1.6mm]},line width=0.3pt,black!60},
+    branch cut/.style={line width=1.5pt},
+    cut side/.style={line width=0.4pt},
+    arg range/.style={line width=0.6pt,>={Stealth[length=1.9mm]}},
+    lab/.style={font=\footnotesize}]
+
+  % ---- the principal logarithm: cut on the negative real axis, value taken from above
+  \begin{scope}
+    \draw[plane axis] (-1.4,0) -- (1.5,0) node[right,lab] {$\re z$};
+    \draw[plane axis] (0,-1.4) -- (0,1.5) node[above,lab] {$\im z$};
+    \draw[arg range,->] (-158:0.8) arc[start angle=-158,end angle=45,radius=0.8];
+    \draw[arg range]    (45:0.8)   arc[start angle=45,end angle=158,radius=0.8];
+    \foreach \x in {-1.25,-1.05,...,-0.25} \draw[cut side] (\x,0) -- ++(0.10,0.14);
+    \draw[branch cut] (-1.4,0) -- (0,0);
+    \filldraw[fill=white,line width=0.5pt] (0,0) circle (1.7pt);
+    \filldraw[fill=white,line width=0.5pt] (-158:0.8) circle (1.5pt);
+    \fill (158:0.8) circle (1.5pt);
+    \node[lab] at (150:1.14) {$\pi$};
+    \node[lab] at (-150:1.18) {$-\pi$};
+    \node[lab] at (0,-1.85) {$\Log (z)$:\quad $\im\Log (z)\in(-\pi,\pi]$};
+  \end{scope}
+
+  % ---- the auxiliary logarithm L: the same cut, value taken from below
+  \begin{scope}[xshift=4.6cm]
+    \draw[plane axis] (-1.4,0) -- (1.5,0) node[right,lab] {$\re z$};
+    \draw[plane axis] (0,-1.4) -- (0,1.5) node[above,lab] {$\im z$};
+    \draw[arg range,->] (-158:0.8) arc[start angle=-158,end angle=45,radius=0.8];
+    \draw[arg range]    (45:0.8)   arc[start angle=45,end angle=158,radius=0.8];
+    \foreach \x in {-1.25,-1.05,...,-0.25} \draw[cut side] (\x,0) -- ++(0.10,-0.14);
+    \draw[branch cut] (-1.4,0) -- (0,0);
+    \filldraw[fill=white,line width=0.5pt] (0,0) circle (1.7pt);
+    \fill (-158:0.8) circle (1.5pt);
+    \filldraw[fill=white,line width=0.5pt] (158:0.8) circle (1.5pt);
+    \node[lab] at (150:1.14) {$\pi$};
+    \node[lab] at (-150:1.18) {$-\pi$};
+    \node[lab] at (0,-1.85) {$\mathsf{L}(z)$:\quad $\im\mathsf{L}(z)\in[-\pi,\pi)$};
+  \end{scope}
+
+  % ---- the second branch T: cut on the positive real axis, value taken from above
+  \begin{scope}[xshift=9.2cm]
+    \draw[plane axis] (-1.4,0) -- (1.5,0) node[right,lab] {$\re z$};
+    \draw[plane axis] (0,-1.4) -- (0,1.5) node[above,lab] {$\im z$};
+    \draw[arg range,->] (22:0.8)  arc[start angle=22,end angle=135,radius=0.8];
+    \draw[arg range]    (135:0.8) arc[start angle=135,end angle=338,radius=0.8];
+    \foreach \x in {0.25,0.45,...,1.05} \draw[cut side] (\x,0) -- ++(0.10,0.14);
+    \draw[branch cut] (0,0) -- (1.25,0);
+    \filldraw[fill=white,line width=0.5pt] (0,0) circle (1.7pt);
+    \fill (22:0.8) circle (1.5pt);
+    \filldraw[fill=white,line width=0.5pt] (338:0.8) circle (1.5pt);
+    \node[lab] at (30:1.12) {$0$};
+    \node[lab] at (-30:1.18) {$2\pi$};
+    \node[lab] at (0,-1.85) {$\T(z)$:\quad $\im\T(z)\in[0,2\pi)$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
