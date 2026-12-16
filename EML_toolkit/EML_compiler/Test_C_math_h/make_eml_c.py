@@ -13,38 +13,38 @@ PARENT = DIR.parent
 FUNC_NAME = "eml_f"
 
 
-def infer_ref(expr: str) -> str:
+def infer_ref(expr: str) -> tuple[str, str]:
     fn = expr.split("[", 1)[0].lower()
     mapping = {
-        "half": "ref_half",
-        "minus": "ref_minus",
-        "inv": "ref_inv",
-        "sqr": "ref_sqr",
-        "logisticsigmoid": "ref_logistic_sigmoid",
-        "x": "ref_identity",
-        "sin": "sin",
-        "cos": "cos",
-        "tan": "tan",
-        "sinh": "sinh",
-        "cosh": "cosh",
-        "tanh": "tanh",
-        "exp": "exp",
-        "log": "log",
-        "sqrt": "sqrt",
-        "asin": "asin",
-        "acos": "acos",
-        "atan": "atan",
-        "asinh": "asinh",
-        "acosh": "acosh",
-        "atanh": "atanh",
-        "arcsin": "asin",
-        "arccos": "acos",
-        "arctan": "atan",
-        "arcsinh": "asinh",
-        "arccosh": "acosh",
-        "arctanh": "atanh",
+        "half": ("ref_half", "1"),
+        "minus": ("ref_minus", "1"),
+        "inv": ("ref_inv", "(fabs(x) > 1e-12)"),
+        "sqr": ("ref_sqr", "1"),
+        "logisticsigmoid": ("ref_logistic_sigmoid", "1"),
+        "x": ("ref_identity", "1"),
+        "sin": ("sin", "1"),
+        "cos": ("cos", "1"),
+        "tan": ("tan", "(fabs(cos(x)) > 1e-12)"),
+        "sinh": ("sinh", "1"),
+        "cosh": ("cosh", "1"),
+        "tanh": ("tanh", "1"),
+        "exp": ("exp", "1"),
+        "log": ("log", "(x > 0.0)"),
+        "sqrt": ("sqrt", "(x >= 0.0)"),
+        "asin": ("asin", "(x >= -1.0 && x <= 1.0)"),
+        "acos": ("acos", "(x >= -1.0 && x <= 1.0)"),
+        "atan": ("atan", "1"),
+        "asinh": ("asinh", "1"),
+        "acosh": ("acosh", "(x >= 1.0)"),
+        "atanh": ("atanh", "(fabs(x) < 1.0 - 1e-12)"),
+        "arcsin": ("asin", "(x >= -1.0 && x <= 1.0)"),
+        "arccos": ("acos", "(x >= -1.0 && x <= 1.0)"),
+        "arctan": ("atan", "1"),
+        "arcsinh": ("asinh", "1"),
+        "arccosh": ("acosh", "(x >= 1.0)"),
+        "arctanh": ("atanh", "(fabs(x) < 1.0 - 1e-12)"),
     }
-    return mapping.get(fn, "sin")
+    return mapping.get(fn, ("sin", "1"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -53,9 +53,9 @@ def build_parser() -> argparse.ArgumentParser:
         usage="%(prog)s F[x] [xMin xMax dx]",
         epilog=(
             "Examples:\n"
-            "  python make_eml_c.py Sqrt[x] 0 4 0.1\n"
+            "  python make_eml_c.py Sqrt[x] -8 8 0.5\n"
             "  python make_eml_c.py ArcCos[x] -1 1 0.01\n\n"
-            "Defaults: xMin=-4.0, xMax=4.0, dx=0.0625\n"
+            "Defaults: xMin=-8.0, xMax=8.0, dx=0.5\n"
             "Write the expression in Wolfram form, for example Sqrt[x], not Sqrt."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -63,9 +63,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def parse_range(ap: argparse.ArgumentParser, bounds: list[str]) -> tuple[str, str, str]:
-    x_min = "-4.0"
-    x_max = "4.0"
-    step = "0.0625"
+    x_min = "-8.0"
+    x_max = "8.0"
+    step = "0.5"
     if len(bounds) > 3:
         ap.error("expected at most 3 numbers: xMin xMax dx")
     if bounds:
@@ -87,11 +87,21 @@ def load_compiler_namespace() -> dict[str, object]:
 def compile_test_program() -> Path | None:
     if os.name == "nt":
         compiler = shutil.which("icx")
+        if compiler is not None:
+            out = DIR / "test_eml.exe"
+            subprocess.run(
+                [compiler, "/nologo", "/Qstd:c11", "/TC", "test_eml.c", f"/Fe:{out.name}"],
+                cwd=DIR,
+                check=True,
+                text=True,
+            )
+            return out
+        compiler = shutil.which("cc") or shutil.which("gcc")
         if compiler is None:
             return None
         out = DIR / "test_eml.exe"
         subprocess.run(
-            [compiler, "/nologo", "/Qstd:c11", "/TC", "test_eml.c", f"/Fe:{out.name}"],
+            [compiler, "-std=c11", "-O0", "test_eml.c", "-lm", "-o", out.name],
             cwd=DIR,
             check=True,
             text=True,
@@ -118,7 +128,7 @@ def main() -> int:
     args = ap.parse_args()
 
     x_min, x_max, step = parse_range(ap, args.bounds)
-    ref = infer_ref(args.expr)
+    ref, domain = infer_ref(args.expr)
 
     namespace = load_compiler_namespace()
     try:
@@ -132,6 +142,7 @@ def main() -> int:
     repl = {
         "@NAME@": FUNC_NAME,
         "@REF@": ref,
+        "@DOMAIN@": domain,
         "@XMIN@": x_min,
         "@XMAX@": x_max,
         "@STEP@": step,

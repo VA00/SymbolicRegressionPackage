@@ -10,38 +10,38 @@ PARENT = DIR.parent
 FUNC_NAME = "eml_f"
 
 
-def infer_ref(expr: str) -> str:
+def infer_ref(expr: str) -> tuple[str, str]:
     fn = expr.split("[", 1)[0].lower()
     mapping = {
-        "half": "ref_half",
-        "minus": "ref_minus",
-        "inv": "ref_inv",
-        "sqr": "ref_sqr",
-        "logisticsigmoid": "ref_logistic_sigmoid",
-        "x": "ref_identity",
-        "sin": "np.sin",
-        "cos": "np.cos",
-        "tan": "np.tan",
-        "sinh": "np.sinh",
-        "cosh": "np.cosh",
-        "tanh": "np.tanh",
-        "exp": "np.exp",
-        "log": "np.log",
-        "sqrt": "np.sqrt",
-        "asin": "np.arcsin",
-        "acos": "np.arccos",
-        "atan": "np.arctan",
-        "asinh": "np.arcsinh",
-        "acosh": "np.arccosh",
-        "atanh": "np.arctanh",
-        "arcsin": "np.arcsin",
-        "arccos": "np.arccos",
-        "arctan": "np.arctan",
-        "arcsinh": "np.arcsinh",
-        "arccosh": "np.arccosh",
-        "arctanh": "np.arctanh",
+        "half": ("ref_half", "True"),
+        "minus": ("ref_minus", "True"),
+        "inv": ("ref_inv", "(not math.isclose(x, 0.0, abs_tol=1e-12))"),
+        "sqr": ("ref_sqr", "True"),
+        "logisticsigmoid": ("ref_logistic_sigmoid", "True"),
+        "x": ("ref_identity", "True"),
+        "sin": ("np.sin", "True"),
+        "cos": ("np.cos", "True"),
+        "tan": ("np.tan", "(abs(math.cos(x)) > 1e-12)"),
+        "sinh": ("np.sinh", "True"),
+        "cosh": ("np.cosh", "True"),
+        "tanh": ("np.tanh", "True"),
+        "exp": ("np.exp", "True"),
+        "log": ("np.log", "(x > 0.0)"),
+        "sqrt": ("np.sqrt", "(x >= 0.0)"),
+        "asin": ("np.arcsin", "(-1.0 <= x <= 1.0)"),
+        "acos": ("np.arccos", "(-1.0 <= x <= 1.0)"),
+        "atan": ("np.arctan", "True"),
+        "asinh": ("np.arcsinh", "True"),
+        "acosh": ("np.arccosh", "(x >= 1.0)"),
+        "atanh": ("np.arctanh", "(abs(x) < 1.0 - 1e-12)"),
+        "arcsin": ("np.arcsin", "(-1.0 <= x <= 1.0)"),
+        "arccos": ("np.arccos", "(-1.0 <= x <= 1.0)"),
+        "arctan": ("np.arctan", "True"),
+        "arcsinh": ("np.arcsinh", "True"),
+        "arccosh": ("np.arccosh", "(x >= 1.0)"),
+        "arctanh": ("np.arctanh", "(abs(x) < 1.0 - 1e-12)"),
     }
-    return mapping.get(fn, "np.sin")
+    return mapping.get(fn, ("np.sin", "True"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -50,9 +50,9 @@ def build_parser() -> argparse.ArgumentParser:
         usage="%(prog)s F[x] [xMin xMax dx]",
         epilog=(
             "Examples:\n"
-            "  python make_eml_numpy.py Sqrt[x] 0 4 0.1\n"
+            "  python make_eml_numpy.py Sqrt[x] -8 8 0.5\n"
             "  python make_eml_numpy.py ArcCos[x] -1 1 0.01\n\n"
-            "Defaults: xMin=-4.0, xMax=4.0, dx=0.0625\n"
+            "Defaults: xMin=-8.0, xMax=8.0, dx=0.5\n"
             "Write the expression in Wolfram form, for example Sqrt[x], not Sqrt."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -60,9 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def parse_range(ap: argparse.ArgumentParser, bounds: list[str]) -> tuple[str, str, str]:
-    x_min = "-4.0"
-    x_max = "4.0"
-    step = "0.0625"
+    x_min = "-8.0"
+    x_max = "8.0"
+    step = "0.5"
     if len(bounds) > 3:
         ap.error("expected at most 3 numbers: xMin xMax dx")
     if bounds:
@@ -88,7 +88,7 @@ def main() -> int:
     args = ap.parse_args()
 
     x_min, x_max, step = parse_range(ap, args.bounds)
-    ref = infer_ref(args.expr)
+    ref, domain = infer_ref(args.expr)
 
     namespace = load_compiler_namespace()
     try:
@@ -103,6 +103,7 @@ def main() -> int:
         "@NAME@": FUNC_NAME,
         "@REF@": ref,
         "@REF_LABEL@": ref,
+        "@DOMAIN@": domain,
         "@XMIN@": x_min,
         "@XMAX@": x_max,
         "@STEP@": step,

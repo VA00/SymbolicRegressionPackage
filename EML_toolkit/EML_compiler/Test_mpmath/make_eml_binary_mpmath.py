@@ -41,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Examples:\n"
             "  python make_eml_binary_mpmath.py Plus[x,y]\n"
             "  python make_eml_binary_mpmath.py Hypot[x,y] -4 4 0.25 -4 4 0.25 128\n\n"
-            "Defaults: xMin=-4.0, xMax=4.0, dx=0.5, yMin=-4.0, yMax=4.0, dy=0.5, digits=64\n"
+            "Defaults: xMin=-4.0, xMax=4.0, dx=0.5, yMin=-4.0, yMax=4.0, dy=0.5, digits=128\n"
             "Write the expression in Wolfram form, for example Plus[x,y], not x + y."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -55,7 +55,7 @@ def parse_ranges(ap: argparse.ArgumentParser, bounds: list[str]) -> tuple[str, s
     y_min = "-4.0"
     y_max = "4.0"
     y_step = "0.5"
-    digits = "64"
+    digits = "128"
     if len(bounds) not in (0, 6, 7):
         ap.error("expected either no bounds, 6 numbers, or 6 numbers plus digits")
     if len(bounds) >= 6:

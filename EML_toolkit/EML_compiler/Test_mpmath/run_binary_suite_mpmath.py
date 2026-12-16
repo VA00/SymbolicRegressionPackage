@@ -44,7 +44,7 @@ def parse_err(value: str) -> tuple[float, float, float]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dps", type=int, default=64)
+    ap.add_argument("--dps", type=int, default=128)
     args = ap.parse_args()
 
     results = []

@@ -11,27 +11,27 @@ DIR = Path(__file__).resolve().parent
 
 
 CASES = [
-    ("Half[x]", -4.0, 4.0, 0.125),
-    ("Minus[x]", -4.0, 4.0, 0.125),
-    ("Log[x]", 0.125, 8.0, 0.125),
-    ("Exp[x]", -4.0, 4.0, 0.125),
-    ("Inv[x]", 0.125, 8.0, 0.125),
-    ("Sqrt[x]", 0.0, 8.0, 0.125),
-    ("Sqr[x]", -4.0, 4.0, 0.125),
-    ("Cosh[x]", -4.0, 4.0, 0.125),
-    ("Cos[x]", -20.0, 20.0, 0.125),
-    ("Sinh[x]", -4.0, 4.0, 0.125),
-    ("Sin[x]", -20.0, 20.0, 0.125),
-    ("Tanh[x]", -4.0, 4.0, 0.125),
-    ("Tan[x]", -1.25, 1.25, 0.03125),
-    ("ArcSinh[x]", -8.0, 8.0, 0.125),
-    ("ArcTanh[x]", -0.95, 0.95, 0.01),
-    ("ArcSin[x]", -1.0, 1.0, 0.01),
-    ("ArcCos[x]", -1.0, 1.0, 0.01),
-    ("ArcTan[x]", -8.0, 8.0, 0.125),
-    ("ArcCosh[x]", 1.0, 9.0, 0.125),
-    ("LogisticSigmoid[x]", -8.0, 8.0, 0.125),
-    ("x", -8.0, 8.0, 0.125),
+    ("Half[x]", -8.0, 8.0, 0.5),
+    ("Minus[x]", -8.0, 8.0, 0.5),
+    ("Log[x]", -8.0, 8.0, 0.5),
+    ("Exp[x]", -8.0, 8.0, 0.5),
+    ("Inv[x]", -8.0, 8.0, 0.5),
+    ("Sqrt[x]", -8.0, 8.0, 0.5),
+    ("Sqr[x]", -8.0, 8.0, 0.5),
+    ("Cosh[x]", -8.0, 8.0, 0.5),
+    ("Cos[x]", -8.0, 8.0, 0.5),
+    ("Sinh[x]", -8.0, 8.0, 0.5),
+    ("Sin[x]", -8.0, 8.0, 0.5),
+    ("Tanh[x]", -8.0, 8.0, 0.5),
+    ("Tan[x]", -8.0, 8.0, 0.5),
+    ("ArcSinh[x]", -8.0, 8.0, 0.5),
+    ("ArcTanh[x]", -8.0, 8.0, 0.5),
+    ("ArcSin[x]", -8.0, 8.0, 0.5),
+    ("ArcCos[x]", -8.0, 8.0, 0.5),
+    ("ArcTan[x]", -8.0, 8.0, 0.5),
+    ("ArcCosh[x]", -8.0, 8.0, 0.5),
+    ("LogisticSigmoid[x]", -8.0, 8.0, 0.5),
+    ("x", -8.0, 8.0, 0.5),
 ]
 
 
@@ -65,6 +65,7 @@ def main() -> int:
             {
                 "expr": expr,
                 "samples": int(out["samples"]),
+                "out": int(out["out_of_domain"]),
                 "valid": int(out["valid"]),
                 "nonfinite": int(out["nonfinite"]),
                 "re": abs(re_err),
@@ -74,11 +75,13 @@ def main() -> int:
             }
         )
 
-    lines = ["Unary EML Suite: torch", ""]
+    grid_xmin, grid_xmax, grid_step = CASES[0][1], CASES[0][2], CASES[0][3]
+    lines = ["Unary EML Suite: torch", "", f"Testing on [{grid_xmin:g}, {grid_xmax:g}, {grid_step:g}] grid", ""]
     for r in results:
+        in_domain = r["samples"] - r["out"]
         lines.append(
-            f"{r['expr']:<20} valid={r['valid']:>4}/{r['samples']:<4} nonfinite={r['nonfinite']:<3} "
-            f"max|re|={r['re']:.3e} @ {r['re_x']:.6g} max|im|={r['im']:.3e} @ {r['im_x']:.6g}"
+            f"{r['expr']:<20} valid={r['valid']:>4}/{in_domain:<4} out-of-real-domain={r['out']:<4} nonfinite={r['nonfinite']:<3} "
+            f"max|re|={r['re']:>10.3e} @ {r['re_x']:.6g}  max|im|={r['im']:>10.3e} @ {r['im_x']:.6g}"
         )
     worst_re = max(results, key=lambda r: (math.inf if math.isnan(r["re"]) else r["re"]))
     worst_im = max(results, key=lambda r: (math.inf if math.isnan(r["im"]) else r["im"]))

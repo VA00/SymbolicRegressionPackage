@@ -67,7 +67,7 @@ python run_binary_suite_c.py
 
 Use `make_eml_c.py` for unary tests and `make_eml_binary_c.py` for binary tests.
 
-The binary suite uses the same `[-8, 8] x [-8, 8]` grid with step `0.5` for all operations. Points outside the real domain are counted as `out_of_domain`.
+The unary suite uses the `[-8, 8]` grid with step `0.5`, and the binary suite uses the `[-8, 8] x [-8, 8]` grid with step `0.5` for all operations. Points outside the real domain are counted as `out_of_domain`.
 
 Input (EML compiler) required from parent directory:
 

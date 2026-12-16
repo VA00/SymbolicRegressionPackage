@@ -75,11 +75,21 @@ def load_compiler_namespace() -> dict[str, object]:
 def compile_test_program() -> Path | None:
     if os.name == "nt":
         compiler = shutil.which("icx")
+        if compiler is not None:
+            out = DIR / "test_eml_binary.exe"
+            subprocess.run(
+                [compiler, "/nologo", "/Qstd:c11", "/TC", "test_eml_binary.c", f"/Fe:{out.name}"],
+                cwd=DIR,
+                check=True,
+                text=True,
+            )
+            return out
+        compiler = shutil.which("cc") or shutil.which("gcc")
         if compiler is None:
             return None
         out = DIR / "test_eml_binary.exe"
         subprocess.run(
-            [compiler, "/nologo", "/Qstd:c11", "/TC", "test_eml_binary.c", f"/Fe:{out.name}"],
+            [compiler, "-std=c11", "-O0", "test_eml_binary.c", "-lm", "-o", out.name],
             cwd=DIR,
             check=True,
             text=True,

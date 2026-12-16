@@ -10,38 +10,38 @@ PARENT = DIR.parent
 FUNC_NAME = "eml_f"
 
 
-def infer_ref(expr: str) -> tuple[str, str]:
+def infer_ref(expr: str) -> tuple[str, str, str]:
     fn = expr.split("[", 1)[0].lower()
     mapping = {
-        "half": ("ref_half", "ref_half"),
-        "minus": ("ref_minus", "ref_minus"),
-        "inv": ("ref_inv", "ref_inv"),
-        "sqr": ("ref_sqr", "ref_sqr"),
-        "logisticsigmoid": ("ref_logistic_sigmoid", "ref_logistic_sigmoid"),
-        "x": ("ref_identity", "ref_identity"),
-        "sin": ("ref_torch_sin", "torch.sin"),
-        "cos": ("ref_torch_cos", "torch.cos"),
-        "tan": ("ref_torch_tan", "torch.tan"),
-        "sinh": ("ref_torch_sinh", "torch.sinh"),
-        "cosh": ("ref_torch_cosh", "torch.cosh"),
-        "tanh": ("ref_torch_tanh", "torch.tanh"),
-        "exp": ("ref_torch_exp", "torch.exp"),
-        "log": ("ref_torch_log", "torch.log"),
-        "sqrt": ("ref_torch_sqrt", "torch.sqrt"),
-        "asin": ("ref_torch_asin", "torch.asin"),
-        "acos": ("ref_torch_acos", "torch.acos"),
-        "atan": ("ref_torch_atan", "torch.atan"),
-        "asinh": ("ref_torch_asinh", "torch.asinh"),
-        "acosh": ("ref_torch_acosh", "torch.acosh"),
-        "atanh": ("ref_torch_atanh", "torch.atanh"),
-        "arcsin": ("ref_torch_asin", "torch.asin"),
-        "arccos": ("ref_torch_acos", "torch.acos"),
-        "arctan": ("ref_torch_atan", "torch.atan"),
-        "arcsinh": ("ref_torch_asinh", "torch.asinh"),
-        "arccosh": ("ref_torch_acosh", "torch.acosh"),
-        "arctanh": ("ref_torch_atanh", "torch.atanh"),
+        "half": ("ref_half", "ref_half", "torch.ones_like(x, dtype=torch.bool)"),
+        "minus": ("ref_minus", "ref_minus", "torch.ones_like(x, dtype=torch.bool)"),
+        "inv": ("ref_inv", "ref_inv", "~torch.isclose(x, tr(0.0), atol=1e-12, rtol=0.0)"),
+        "sqr": ("ref_sqr", "ref_sqr", "torch.ones_like(x, dtype=torch.bool)"),
+        "logisticsigmoid": ("ref_logistic_sigmoid", "ref_logistic_sigmoid", "torch.ones_like(x, dtype=torch.bool)"),
+        "x": ("ref_identity", "ref_identity", "torch.ones_like(x, dtype=torch.bool)"),
+        "sin": ("ref_torch_sin", "torch.sin", "torch.ones_like(x, dtype=torch.bool)"),
+        "cos": ("ref_torch_cos", "torch.cos", "torch.ones_like(x, dtype=torch.bool)"),
+        "tan": ("ref_torch_tan", "torch.tan", "(torch.abs(torch.cos(x)) > 1e-12)"),
+        "sinh": ("ref_torch_sinh", "torch.sinh", "torch.ones_like(x, dtype=torch.bool)"),
+        "cosh": ("ref_torch_cosh", "torch.cosh", "torch.ones_like(x, dtype=torch.bool)"),
+        "tanh": ("ref_torch_tanh", "torch.tanh", "torch.ones_like(x, dtype=torch.bool)"),
+        "exp": ("ref_torch_exp", "torch.exp", "torch.ones_like(x, dtype=torch.bool)"),
+        "log": ("ref_torch_log", "torch.log", "(x > 0.0)"),
+        "sqrt": ("ref_torch_sqrt", "torch.sqrt", "(x >= 0.0)"),
+        "asin": ("ref_torch_asin", "torch.asin", "((x >= -1.0) & (x <= 1.0))"),
+        "acos": ("ref_torch_acos", "torch.acos", "((x >= -1.0) & (x <= 1.0))"),
+        "atan": ("ref_torch_atan", "torch.atan", "torch.ones_like(x, dtype=torch.bool)"),
+        "asinh": ("ref_torch_asinh", "torch.asinh", "torch.ones_like(x, dtype=torch.bool)"),
+        "acosh": ("ref_torch_acosh", "torch.acosh", "(x >= 1.0)"),
+        "atanh": ("ref_torch_atanh", "torch.atanh", "(torch.abs(x) < 1.0 - 1e-12)"),
+        "arcsin": ("ref_torch_asin", "torch.asin", "((x >= -1.0) & (x <= 1.0))"),
+        "arccos": ("ref_torch_acos", "torch.acos", "((x >= -1.0) & (x <= 1.0))"),
+        "arctan": ("ref_torch_atan", "torch.atan", "torch.ones_like(x, dtype=torch.bool)"),
+        "arcsinh": ("ref_torch_asinh", "torch.asinh", "torch.ones_like(x, dtype=torch.bool)"),
+        "arccosh": ("ref_torch_acosh", "torch.acosh", "(x >= 1.0)"),
+        "arctanh": ("ref_torch_atanh", "torch.atanh", "(torch.abs(x) < 1.0 - 1e-12)"),
     }
-    return mapping.get(fn, ("ref_torch_sin", "torch.sin"))
+    return mapping.get(fn, ("ref_torch_sin", "torch.sin", "torch.ones_like(x, dtype=torch.bool)"))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -50,9 +50,9 @@ def build_parser() -> argparse.ArgumentParser:
         usage="%(prog)s F[x] [xMin xMax dx]",
         epilog=(
             "Examples:\n"
-            "  python make_eml_torch.py Sqrt[x] 0 4 0.1\n"
+            "  python make_eml_torch.py Sqrt[x] -8 8 0.5\n"
             "  python make_eml_torch.py ArcCos[x] -1 1 0.01\n\n"
-            "Defaults: xMin=-4.0, xMax=4.0, dx=0.0625\n"
+            "Defaults: xMin=-8.0, xMax=8.0, dx=0.5\n"
             "Write the expression in Wolfram form, for example Sqrt[x], not Sqrt."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -60,9 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def parse_range(ap: argparse.ArgumentParser, bounds: list[str]) -> tuple[str, str, str]:
-    x_min = "-4.0"
-    x_max = "4.0"
-    step = "0.0625"
+    x_min = "-8.0"
+    x_max = "8.0"
+    step = "0.5"
     if len(bounds) > 3:
         ap.error("expected at most 3 numbers: xMin xMax dx")
     if bounds:
@@ -88,7 +88,7 @@ def main() -> int:
     args = ap.parse_args()
 
     x_min, x_max, step = parse_range(ap, args.bounds)
-    ref, ref_label = infer_ref(args.expr)
+    ref, ref_label, domain = infer_ref(args.expr)
 
     namespace = load_compiler_namespace()
     try:
@@ -103,6 +103,7 @@ def main() -> int:
         "@NAME@": FUNC_NAME,
         "@REF@": ref,
         "@REF_LABEL@": ref_label,
+        "@DOMAIN@": domain,
         "@XMIN@": x_min,
         "@XMAX@": x_max,
         "@STEP@": step,

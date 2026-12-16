@@ -63,7 +63,7 @@ The test subdirectories are:
 
 The current suites cover unary and binary expressions on real grids. They are intended as explicit demonstration runs for the claim that compiled EML expressions can be evaluated in these environments.
 
-For the binary suites, all operations use the same `[-8, 8] x [-8, 8]` grid with step `0.5`. Points outside the real mathematical domain of a given operation are counted as `out_of_domain` and skipped. In-domain points that still produce `nan` or `inf` are reported as `nonfinite`.
+The unary suites use the uniform `[-8, 8]` grid with step `0.5` for all functions, and the binary suites use the `[-8, 8] x [-8, 8]` grid with step `0.5` for all operations. Points outside the real mathematical domain of a given function or operation are counted as `out_of_domain` and skipped. In-domain points that still produce `nan` or `inf` are reported as `nonfinite`.
 
 ## Requirements
 
@@ -192,7 +192,7 @@ mpmath:
 
 ```sh
 cd Test_mpmath
-python make_eml_mpmath.py ArcCos[x] -1 1 0.01 64
+python make_eml_mpmath.py ArcCos[x] -1 1 0.01 128
 python test_eml_mpmath.py
 ```
 
@@ -234,7 +234,7 @@ mpmath:
 
 ```sh
 cd Test_mpmath
-python make_eml_binary_mpmath.py Hypot[x,y] -4 4 0.25 -4 4 0.25 64
+python make_eml_binary_mpmath.py Hypot[x,y] -4 4 0.25 -4 4 0.25 128
 python test_eml_binary_mpmath.py
 ```
 
@@ -242,5 +242,5 @@ python test_eml_binary_mpmath.py
 
 - The C tests use C complex arithmetic, so the generated code includes both `<math.h>` and `<complex.h>`.
 - `torch` runs the full grid in parallel as a `torch.complex128` tensor.
-- `mpmath` supports higher precision; rerun its suite with `python run_unary_suite_mpmath.py --dps 256` to increase `mp.dps`.
+- `mpmath` defaults to 128-digit precision (`mp.dps = 128`); rerun its suite with `python run_unary_suite_mpmath.py --dps 256` to increase `mp.dps`.
 - Generated files such as `test_eml_numpy.py`, `test_eml_binary_numpy.py`, `test_eml_torch.py`, `test_eml_binary_torch.py`, `test_eml_mpmath.py`, `test_eml_binary_mpmath.py`, `test_eml_binary.c`, `test_eml_binary`, `test_eml_binary.exe`, `eml_math_binary.h`, and the suite reports are disposable build artifacts.

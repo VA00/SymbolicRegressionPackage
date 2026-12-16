@@ -14,6 +14,10 @@ static double ref_fn(double x) {
     return @REF@(x);
 }
 
+static int in_domain(double x) {
+    return @DOMAIN@;
+}
+
 static uint64_t ordered_u64(double x) {
     union {
         double d;
@@ -46,19 +50,25 @@ int main(void) {
     uint64_t min_ulp_re = UINT64_MAX;
     uint64_t max_ulp_re = 0;
     unsigned long long n = 0;
+    unsigned long long n_out_of_domain = 0;
     unsigned long long n_valid = 0;
     unsigned long long n_ulp = 0;
     unsigned long long n_nonfinite = 0;
 
     for (long long i = 0; i <= n_steps; i++) {
         double x = (i == n_steps) ? x_max : x_min + i * step;
+        n++;
+
+        if (!in_domain(x)) {
+            n_out_of_domain++;
+            continue;
+        }
+
         double complex z = @NAME@(x + 0.0 * I);
         double got = creal(z);
         double ref = ref_fn(x);
         double re_err = got - ref;
         double im_err = cimag(z);
-
-        n++;
 
         if (!isfinite(got) || !isfinite(ref) || !isfinite(im_err)) {
             n_nonfinite++;
@@ -91,6 +101,7 @@ int main(void) {
     printf("reference   : %s\n", "@REF@");
     printf("range       : [%g, %g], step=%g\n", x_min, x_max, step);
     printf("samples     : %llu\n", n);
+    printf("out_of_domain: %llu\n", n_out_of_domain);
     printf("valid       : %llu\n", n_valid);
     printf("nonfinite   : %llu\n", n_nonfinite);
     printf("worst re err: %.17g at x=%.17g\n", worst_re_err, worst_re_x);
