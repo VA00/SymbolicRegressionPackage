@@ -5,7 +5,7 @@ and compares them with the built-in functions.
 
 | File | What it tests | Result |
 |---|---|---|
-| `Theorem1/verify_theorem1.wl` | Theorem 1 (Lemmas 1-24) and Corollary 25, exact points | 411 checks, all exact |
+| `Theorem1/verify_theorem1.wl` | Theorem 1 (Lemmas 1-24) and Corollaries 25-26, exact points | 411 checks, all exact |
 | `Theorem1/verify_theorem1.py` | Theorem 1, mpmath, 150 digits | 445 checks, no failure |
 | `Theorem1a/verify_theorem1a.wl` | Theorem 1a (Table A.3) and Section A.4, exact points | 5101 checks, all exact |
 | `Theorem1a/verify_theorem1a.py` | Theorem 1a, mpmath, 120 digits | 18726 checks, no failure |

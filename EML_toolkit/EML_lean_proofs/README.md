@@ -1,7 +1,7 @@
 ## EML_lean_proofs: Lean 4 proofs of Theorems 1, 1a, 1b and 1c
 
 A machine-checked proof of Theorem 1 of the paper: each of the 33 real
-primitives of Table 1 (5 constants, 20 unary functions, 8 binary operations)
+primitives of Table 2 (5 constants, 20 unary functions, 8 binary operations)
 has one EML term, built from `eml` and `1`, that is defined and equal to the
 primitive at every point of its natural real domain. The proof follows Lemmas 1-24
 of the paper, one Lean theorem per lemma.
@@ -13,11 +13,11 @@ branch cuts included, in the semantics of Appendix A (values in the complex
 numbers and the two infinities, Table A.1). The proof follows Lemmas A.1-A.11.
 
 Theorem 1b of Appendix B: when every node is evaluated in the real numbers
-(`exp u - ln v` with `v > 0`), 23 of the 33 primitives of Table 1 have one term
+(`exp u - ln v` with `v > 0`), 23 of the 33 primitives of Table 2 have one term
 that is defined and equal to the primitive on the whole natural domain
 (Lemmas B.1-B.4, Table B.1). `sqrt`, `hypot` and `arcosh` have such a term away
-from the endpoints 0, (0, 0) and 1, and none on the whole domain (Lemmas B.6,
-B.7). `sin`, `cos` and `tan` have none.
+from the endpoints 0, (0, 0) and 1 (Step 4, Table B.2), and none on the whole
+domain (Theorem 1b', Lemma B.6). `sin`, `cos` and `tan` have none.
 
 Theorem 1c of Appendix C: with `ln 0 = -infinity`, and the values `-infinity`
 and `+infinity` allowed inside a term (Table C.1), 26 primitives have one term on
@@ -29,18 +29,20 @@ Theorem 2: every calculator expression (Definition 3) has a term that is defined
 and equal to it at every point of its natural domain; the term is the expression
 with every primitive replaced by its term of Theorem 1. The same holds for
 expressions over the complex primitives of Table A.2 whose intermediate values are
-complex numbers, with the terms of Theorem 1a (the remark after Theorem 1a).
+complex numbers, with the terms of Theorem 1a (Corollary A.12).
 
-Corollary 25 (All rationals): every rational number is the value of a closed term
-in which every node is real and every logarithm is applied to a positive number;
-one term gives the floor of every real number, one the ceiling, and one the map
+Corollaries 25 and 26 (Floor, ceiling and all positive rationals): every rational
+number is the value of a closed term in which every node is real and every
+logarithm is applied to a positive number; one term gives the floor of every real
+number, one the ceiling (Corollary 25), and one the map
 `R: x -> 1/(2 floor(x) - x + 1)` for `x != -1`; every positive rational number is the
-value of exactly one of the closed terms `1, R(1), R(R(1)), ...` (the theorem of
-Calkin, Wilf and Newman, proved here because Mathlib does not have it).
+value of exactly one of the closed terms `1, R(1), R(R(1)), ...` (Corollary 26,
+the theorem of Calkin, Wilf and Newman, proved here because Mathlib does not have it).
 
 Not checked in Lean: that `arctan`, `arcsin` and `arccos` have no real term
 (Appendix B uses Liouville's theorem, of which Mathlib has only the case of
-algebraic extensions), and the remark on Schanuel's conjecture.
+algebraic extensions), Corollary 27 (undecidability), and the remark on
+Schanuel's conjecture.
 
 Lean 4.35.0 with Mathlib 4.35.0.
 
@@ -54,15 +56,15 @@ Lean 4.35.0 with Mathlib 4.35.0.
 | `EML/UnitStep.lean` | Lemmas 17-20: X, T, the step function H, sqrt, hypot |
 | `EML/ExpLog.lean` | Lemma 21: sigma, pow, log, sinh, cosh, tanh, arsinh, arcosh, artanh |
 | `EML/Trig.lean` | Lemmas 22-24: cos, sin, tan, A, arcsin, arccos, arctan |
-| `EML/Theorem1.lean` | Table 1, Table 2 and the statement `theorem1` |
+| `EML/Theorem1.lean` | Table 2, Table 3 and the statement `theorem1` |
 | `EML/CutPoints.lean` | nine single instances at points on the branch cut, e.g. H(0) = 1, arcsin(1) = pi/2; nothing depends on this file |
 | `EML/Complex/Semantics.lean` | Appendix A: values with the two infinities (`XC`), the operator of Table A.1 (`EMLop`), the value of a term (`evalX`) |
 | `EML/Complex/Arith.lean` | Lemmas A.1-A.5, Corollary A.6: the two infinities, E, L, S, inv, x, -, minus, +, sqr, half, avg, / |
 | `EML/Complex/PowLog.lean` | Lemmas A.7, A.9, A.10, Corollary A.8: pow, sqrt, hypot, ln, log |
 | `EML/Complex/Functions.lean` | Lemma A.11: sigma, sinh, cosh, cos, sin, tan, tanh and the six inverse functions |
 | `EML/Theorem1a.lean` | Table A.2, Table A.3 and the statement `theorem1a` |
-| `EML/Complex/ZeroTest.lean` | Section A.4: Lemma A.12 (test for zero J), Corollary A.13 (a prescribed value at one point) and the three examples (1/0 = 0 and Log 0 = 0 as in Lean, Log 0 = infinity_- as in the Wolfram Language), and d(z), equal to 1 on the whole negative real axis and 0 elsewhere, which replaces a term on that entire branch cut; nothing depends on this file |
-| `EML/Real/Strict.lean` | Appendix B: the value of a term in strict real arithmetic (`evalR`). Lemmas B.1-B.4 and the first half of B.7: E, L, F, B, +, -, the constants, G, x, sqr, inv, /, half, avg, sigma, pow, log, sinh, cosh, tanh, Q, arsinh, artanh; sqrt on x > 0, hypot off the origin, arcosh on x > 1 |
+| `EML/Complex/ZeroTest.lean` | Section A.4: Lemma A.13 (test for zero J), Corollary A.14 (a prescribed value at one point) and the three examples (1/0 = 0 and Log 0 = 0 as in Lean, Log 0 = infinity_- as in the Wolfram Language), and d(z), equal to 1 on the whole negative real axis and 0 elsewhere, which replaces a term on that entire branch cut; nothing depends on this file |
+| `EML/Real/Strict.lean` | Appendix B: the value of a term in strict real arithmetic (`evalR`). Lemmas B.1-B.4 and Step 4: E, L, F, B, +, -, the constants, G, x, sqr, inv, /, half, avg, sigma, pow, log, sinh, cosh, tanh, Q, arsinh, artanh; sqrt on x > 0, hypot off the origin, arcosh on x > 1 |
 | `EML/Real/Analytic.lean` | Lemma B.6 (a term is analytic near every point of its domain); no strict real term for sqrt on [0, infinity), hypot on R^2, arcosh on [1, infinity) |
 | `EML/Real/Class.lean` | Corollary B.5: strict real terms = real exp-log expressions (1, variables, +, -, x, /, exp, ln), with the same domains |
 | `EML/Real/Hardy.lean` | Paragraph "Sine, cosine and tangent": for large x a strict real term in one variable is undefined, or 0, or positive, or negative; hence no strict real term for sin, cos, tan |
@@ -72,10 +74,10 @@ Lean 4.35.0 with Mathlib 4.35.0.
 | `EML/Real/Continuity.lean` | "Absolute value, ReLU and the unit step": every extended real term is continuous on its domain; no unit step; abs, ReLU, max |
 | `EML/Real/Circular.lean` | Paragraph "Direct circular functions": for large x an extended real term in one variable is undefined, +infinity, -infinity, or finite and equal to a strict real term; hence no extended real term for sin, cos, tan |
 | `EML/Theorem1c.lean` | the witnesses of Theorem 1c and the statements `theorem1c`, `theorem1c_circular` |
-| `EML/Rationals.lean` | Corollary 25 (All rationals): every rational number from a closed term with real nodes only (`corollary25_a`); floor and ceiling (`eval_Wfloor`, `eval_Wceil`); `R(x) = 1/(2 floor(x) - x + 1)` (`eval_R`) |
-| `EML/CalkinWilf.lean` | Corollary 25 (c), second half: Stern's sequence `fusc`, the Calkin-Wilf sequence `cw`, Newman's formula (`cw_succ`), every positive rational exactly once (`exists_unique_cw`), and the terms `1, R(1), R(R(1)), ...` (`corollary25_c`) |
+| `EML/Rationals.lean` | Corollaries 25 and 26: every rational number from a closed term with real nodes only (`corollary25_a`); floor and ceiling (`eval_Wfloor`, `eval_Wceil`); `R(x) = 1/(2 floor(x) - x + 1)` (`eval_R`) |
+| `EML/CalkinWilf.lean` | Corollary 26 (second half): Stern's sequence `fusc`, the Calkin-Wilf sequence `cw`, Newman's formula (`cw_succ`), every positive rational exactly once (`exists_unique_cw`), and the terms `1, R(1), R(R(1)), ...` (`corollary25_c`) |
 | `EML/Theorem2.lean` | Theorem 2: calculator expressions (`CalcExpr`, Definition 3), substitution of terms (`eval_subst`), and the statement `theorem2` |
-| `EML/Theorem2a.lean` | Theorem 2 for the complex primitives of Table A.2 (the remark after Theorem 1a): `CalcExprC`, `evalX_subst`, `theorem2a` |
+| `EML/Theorem2a.lean` | Corollary A.12 (Theorem 2 for the complex primitives of Table A.2): `CalcExprC`, `evalX_subst`, `theorem2a` |
 | `EML.lean` | imports the twenty-eight files above |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Lean version and the Mathlib version |
 
@@ -195,7 +197,7 @@ info: EML/Theorem1c.lean:158:0: 'EML.theorem1c' depends on axioms: [propext, Cla
 ```
 
 (and eighteen more lines of this form, for the other statements of Theorems 1b
-and 1c, for Corollary 25 and for Theorems 2 and 2a) and end with
+and 1c, for Corollaries 25-26 and for Theorems 2 and 2a) and end with
 
 ```
 Build completed successfully (9076 jobs).

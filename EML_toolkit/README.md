@@ -7,7 +7,7 @@ The reproducibility materials are in `EML_toolkit/`:
 - `EML_tree_training/` (PyTorch + Mathematica training artifacts)
 - `EML_RPN_complexity/` (search tools for the shortest EML expressions; the CUDA recognizer tools are in `CUDA_recognizer/`)
 
-For the long PyTorch sweep used in the Supplementary Information:
+For the PyTorch EML tree training sweep (Section 5.4 of the article):
 
 ```bash
 cd EML_toolkit/EML_tree_training/PyTorch_v16_final
