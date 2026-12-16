@@ -1,6 +1,6 @@
 (* ::Package:: *)
 
-(* Symbolic verification of the EML discovery chain from rust_verify.log.
+(* Symbolic verification of the EML discovery chain from rust_verify_2.log.
    Each item is proved in sequence: a raw EML witness [*EML] is checked by
    FullSimplify, then promoted to a standard form [*W] for use in subsequent
    proofs. Only previously verified [*W] functions may appear as building
@@ -69,7 +69,7 @@ failsafeCheck[lhs_, rhs_, var_, ass_] := Module[
     Print["  FAIL failsafe counterexamples: ", bad];
     False]];
 
-(* --- EML discovery chain (order from rust_verify.log) --- *)
+(* --- EML discovery chain (order from rust_verify_2.log) --- *)
 
 result = Catch[
   Module[{},
@@ -256,30 +256,29 @@ result = Catch[
   checkIdentity["Step 27: ArcSinh[x]", arcSinhEML[x], ArcSinh[x], {x}];
   arcSinhW[x_] := ArcSinh[x];
 
-  (* 28. ArcCosh[x]
-         Rust witness: ArcSinh[Hypot[x, Sqrt[-1]]]   uses proved ArcSinh, Hypot, Sqrt
-         Sqrt[-1] = I; Hypot[x, I] = Sqrt[x^2 - 1]; ArcSinh[Sqrt[x^2-1]] = ArcCosh[x] *)
-  (* arcCoshEML[x_] := arcSinhW[hypotW[x, sqrtW[-1]]]; *)
-  arcCoshEML[x_] := timesW[2, arcSinhW[sqrtW[avgW[-1, x]]]]; 
-  (* arcCoshEML[x_] := logW[plusW[x,hypotW[x,sqrtW[-1]]]]; *)
-  checkIdentity["Step 28: ArcCosh[x]", arcCoshEML[x], ArcCosh[x], {x}, x >= 1];
+  (* 28. ArcTanh[x]
+         Rust witness: Half[ArcSinh[Inv[Minus[Sinh[Log[x]]]]]]   uses proved Half, ArcSinh, Inv, Minus, Sinh, Log
+         Sinh[Log[x]] = (x - 1/x)/2; Inv[-Sinh[Log[x]]] = 2*x/(1 - x^2);
+         Half[ArcSinh[2*x/(1 - x^2)]] = ArcTanh[x]  for -1 < x < 1, x != 0 *)
+  arcTanhEML[x_] := halfW[arcSinhW[invW[minusW[sinhW[logW[x]]]]]];
+  checkIdentity["Step 28: ArcTanh[x]", arcTanhEML[x], ArcTanh[x], {x},
+    -1 < x < 1 && x != 0];
+  arcTanhW[x_] := ArcTanh[x];
+
+  (* 29. ArcCosh[x]
+         Rust witness: Times[2, ArcSinh[Sqrt[Avg[-1, x]]]]   uses proved Times, 2, ArcSinh, Sqrt, Avg, -1
+         2 * ArcSinh[Sqrt[(x - 1)/2]] = ArcCosh[x]  for x >= 1 *)
+  arcCoshEML[x_] := timesW[twoW[], arcSinhW[sqrtW[avgW[negOneW[], x]]]];
+  checkIdentity["Step 29: ArcCosh[x]", arcCoshEML[x], ArcCosh[x], {x}, x >= 1];
   arcCoshW[x_] := ArcCosh[x];
 
-  (* 29. ArcCos[x]
+  (* 30. ArcCos[x]
          Rust witness: ArcCosh[Cos[ArcCosh[x]]]   uses proved ArcCosh, Cos
          For x in [-1,1]: ArcCosh[x] = I*ArcCos[x]; Cos[I*t] = Cosh[t];
          ArcCosh[Cosh[ArcCos[x]]] = ArcCos[x]  since ArcCos[x] >= 0 *)
   arcCosEML[x_] := arcCoshW[cosW[arcCoshW[x]]];
-  checkIdentity["Step 29: ArcCos[x]", arcCosEML[x], ArcCos[x], {x}, -1 <= x <= 1];
+  checkIdentity["Step 30: ArcCos[x]", arcCosEML[x], ArcCos[x], {x}, -1 <= x <= 1];
   arcCosW[x_] := ArcCos[x];
-
-  (* 30. ArcTanh[x]
-         Rust witness: ArcSinh[Inv[Tan[ArcCos[x]]]]   uses proved ArcSinh, Inv, Tan, ArcCos
-         = ArcSinh[Cot[ArcCos[x]]] = ArcSinh[x/Sqrt[1-x^2]] = ArcTanh[x] *)
-  arcTanhEML[x_] := arcSinhW[invW[tanW[arcCosW[x]]]];
-  checkIdentity["Step 30: ArcTanh[x]", arcTanhEML[x], ArcTanh[x], {x},
-    -1 < x < 1 && x != 0];
-  arcTanhW[x_] := ArcTanh[x];
 
   (* 31. ArcSin[x]
          Rust witness: Subtract[Half[Pi], ArcCos[x]]   uses proved Subtract, Half, Pi, ArcCos

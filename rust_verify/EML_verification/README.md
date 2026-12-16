@@ -6,13 +6,16 @@ bootstrapped EML reconstruction chain.
 ## Files
 
 - `verify_eml_symbolic_chain.wl`: headless Wolfram Language script for the
-  witness chain generated from `rust_verify` and stored in `rust_verify.log`
+  branch-aware witness chain generated from `rust_verify` and stored in
+  `rust_verify_2.log` (Table 6 of the paper)
 - `EML_verify.nb`: minimal notebook that imports `SymbolicRegression.m` and
   reruns `VerifyBaseSet[{1}, {}, {EML}]`
 - `EML_verify_evaluated.nb`: notebook with outputs already saved
 - `mathematica_verify.log`: plain-text record of the discovery verification run
-- `rust_verify.log`: Rust-side witness chain used as symbolic input
-- `Symbolic_Simplification_Discovery_Chain.nb` symbolic simplification of formulas from `rust_verify.log` 
+- `rust_verify_2.log`: branch-aware Rust witness chain (`--branch-aware-witness`)
+  used as symbolic input
+- `rust_verify.log`: earlier non-branch-aware Rust witness chain
+- `Symbolic_Simplification_Discovery_Chain.nb`: symbolic simplification notebook
 
 ## Requirements
 
