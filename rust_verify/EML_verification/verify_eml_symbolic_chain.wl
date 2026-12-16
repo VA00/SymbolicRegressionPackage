@@ -23,7 +23,7 @@ failsafePoints[] := {
   Khinchin^(-1), -Khinchin^(-1),
   Glaisher,      -Glaisher,
   Khinchin,      -Khinchin,
-  Khinchin^3,    -Khinchin^3, (* This is to ensure |x| > Cosh[Pi]=11.592 is probed; some identities might fail beyond this range *)
+  Khinchin^3,    -Khinchin^3 (* This is to ensure |x| > Cosh[Pi]=11.592 is probed; some identities might fail beyond this range *)
 };
 
 $MaxExtraPrecision=1024;
