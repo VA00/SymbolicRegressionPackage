@@ -386,7 +386,7 @@ def main():
                     help='no renormalisation of keys at powers of two (see make_key)')
     ap.add_argument('--verbose', action='store_true', help='diagnostics on stderr')
     ap.add_argument('--inf', action='store_true', help='one more left operand, -inf, at 6 leaves: with --real the extended '
-                    'reals; without, C u {inf-, inf+} of Appendix A (21 Nov 2026: EML(inf-, w) = -Log w is the only way '
+                    'reals; without, C u {inf-, inf+} of Appendix A (EML(inf-, w) = -Log w is the only way '
                     'back to a finite value, and every inf- subterm can be replaced by the shortest one)')
     ap.add_argument('--branch', default='P', choices=('P', 'L', 'T', 'Tm', 'U', 'D', 'P1'),
                     help='branch of the logarithm inside the operator (see the top of the file)')
