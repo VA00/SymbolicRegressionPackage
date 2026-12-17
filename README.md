@@ -36,7 +36,7 @@ Check out examples from `SymbolicRegressionPackage_Examples.nb`.
 - Wolfram Mathematica (≥13.0)
 - Python ≥3.9 with NumPy, PyTorch, mpmath (for EML toolkit)
 - Rust ≥1.70 (for rust tools)
-- C compiler (for Eml_verify)
+- C/C++ compiler (for `EML_toolkit/EML_compiler/Test_C_math_h` and `EML_toolkit/EML_RPN_complexity`)
 - CUDA toolkit (for `EML_toolkit/EML_RPN_complexity/CUDA_recognizer`)
 
 
