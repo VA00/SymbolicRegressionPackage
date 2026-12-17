@@ -120,7 +120,7 @@ Warcosh[z_] := Wln[Wplus[z, Wx[Wsqrt[Wminus[z, 1]], Wsqrt[Wplus[z, 1]]]]];
 Warctan[z_] := Wdiv[Wminus[Wln[Wplus[1, Wx[img, z]]], Wln[Wminus[1, Wx[img, z]]]], twoi];
 Wartanh[z_] := Wdiv[Wminus[Wln[Wplus[1, z]], Wln[Wminus[1, z]]], two];
 
-(* Section A.4: Lemma A.12 and the examples *)
+(* Section A.4: Lemma A.13 and the examples *)
 J[z_] := Wx[Winv[z], z];
 WinvLean[z_] := Wx[Winv[z], J[z]];
 WlnLean[z_] := Wx[Wln[z], J[z]];
@@ -278,7 +278,7 @@ unary["ArcCosh", pArcosh, ArcCosh, zs];
 unary["ArcTanh, z != +-1", pArtanh, ArcTanh, DeleteCases[zs, 1 | -1]];
 
 Print["--- Section A.4: values at the exceptional points ---"];
-unary["Lemma A.12: J(z) = 1 (z != 0), J(0) = 0", J, If[# === 0, 0, 1] &, Join[{0, 1}, zs0]];
+unary["Lemma A.13: J(z) = 1 (z != 0), J(0) = 0", J, If[# === 0, 0, 1] &, Join[{0, 1}, zs0]];
 unary["inv with inv(0) = 0 (Lean)", WinvLean, If[# === 0, 0, 1/#] &, Join[{0, 1}, zs0]];
 unary["Log with Log(0) = 0 (Lean)", WlnLean, If[# === 0, 0, Log[#]] &, Join[{0, 1}, zs0]];
 unary["Log with Log(0) = -Infinity (Wolfram)", WlnWolfram, Log, Join[{0, 1}, zs0]];

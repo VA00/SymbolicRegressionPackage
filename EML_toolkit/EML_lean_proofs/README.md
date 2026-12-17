@@ -71,8 +71,8 @@ Lean 4.35.0 with Mathlib 4.35.0.
 | `EML/Theorem1b.lean` | Table B.1 and the statements `theorem1b`, `theorem1b_restricted`, `theorem1b_endpoints`, `theorem1b_circular` |
 | `EML/Real/Extended.lean` | Appendix C: the operator of Table C.1 on the real numbers with the two infinities (`emlE`), the value of a term (`evalE`). Lemma C.1 (E, L, F at the two ends), Lemma C.2 (sqrt on [0, infinity)) and the sentence after it, Corollary C.3 (hypot on R^2, arcosh on [1, infinity)) |
 | `EML/Real/Reduction.lean` | Table C.1 read backwards; Lemma C.4; "Finite constants": the closed terms have the same finite values in both real arithmetics, in particular pi |
-| `EML/Real/Continuity.lean` | "Absolute value, ReLU and the unit step": every extended real term is continuous on its domain; no unit step; abs, ReLU, max |
-| `EML/Real/Circular.lean` | Paragraph "Direct circular functions": for large x an extended real term in one variable is undefined, +infinity, -infinity, or finite and equal to a strict real term; hence no extended real term for sin, cos, tan |
+| `EML/Real/Continuity.lean` | The two closing paragraphs of Appendix C: every extended real term is continuous on its domain; no unit step; abs, ReLU, max |
+| `EML/Real/Circular.lean` | Paragraph "Trigonometric functions" of Appendix C: for large x an extended real term in one variable is undefined, +infinity, -infinity, or finite and equal to a strict real term; hence no extended real term for sin, cos, tan |
 | `EML/Theorem1c.lean` | the witnesses of Theorem 1c and the statements `theorem1c`, `theorem1c_circular` |
 | `EML/Rationals.lean` | Corollaries 25 and 26: every rational number from a closed term with real nodes only (`corollary25_a`); floor and ceiling (`eval_Wfloor`, `eval_Wceil`); `R(x) = 1/(2 floor(x) - x + 1)` (`eval_R`) |
 | `EML/CalkinWilf.lean` | Corollary 26 (second half): Stern's sequence `fusc`, the Calkin-Wilf sequence `cw`, Newman's formula (`cw_succ`), every positive rational exactly once (`exists_unique_cw`), and the terms `1, R(1), R(R(1)), ...` (`corollary25_c`) |

@@ -6,7 +6,7 @@ public import EML.Theorem1
 # Theorem 2: completeness of `{1, eml}` for the calculator class
 
 * `CalcExpr n` — Definition 3: the calculator expressions in the variables `x_0, …, x_{n-1}`,
-  built from the variables and the 5 constants by the 28 primitives of Table 1.
+  built from the variables and the 5 constants by the 28 primitives of Table 2.
 * `CalcExpr.value F a` — Definition 3: the partial real function of the expression `F`.
   It is an `Option ℝ`: `some r` means "`a` lies in the natural domain of `F`, and `F(a) = r`",
   `none` means that some primitive of `F` is applied outside its natural domain.
@@ -28,11 +28,11 @@ open Complex Term
 inductive CalcExpr (n : ℕ) : Type
   /-- the variable `x_j` -/
   | var : Fin n → CalcExpr n
-  /-- one of the 5 constants of Table 1 -/
+  /-- one of the 5 constants of Table 2 -/
   | const : Prim0 → CalcExpr n
-  /-- a unary primitive of Table 1, applied to an expression -/
+  /-- a unary primitive of Table 2, applied to an expression -/
   | unary : Prim1 → CalcExpr n → CalcExpr n
-  /-- a binary primitive of Table 1, applied to two expressions -/
+  /-- a binary primitive of Table 2, applied to two expressions -/
   | binary : Prim2 → CalcExpr n → CalcExpr n → CalcExpr n
 
 namespace CalcExpr

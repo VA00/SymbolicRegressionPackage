@@ -17,7 +17,7 @@ No complex numbers and no infinite values occur.
   extended real one (`EML.Real.Extended`) and the complex one of Theorem 1 (`strictVal_eval`).
 * `val_E`, `val_L`, `val_Wadd1b`, … — Lemmas B.1–B.4: the witnesses of Table B.1, in the order
   of the paper, proved once for every evaluation with the property `StrictVal`.
-* `val_Wsqrt1b`, `val_Whypot1b`, `val_Warcosh1b` — Lemma B.7, first half: the witnesses on the
+* `val_Wsqrt1b`, `val_Whypot1b`, `val_Warcosh1b` — Step 4 of the proof: the witnesses on the
   restricted domains `x > 0`, `(x, y) ≠ (0, 0)`, `x > 1`.
 
 The terms (`Term n`) are those of Theorem 1; only their evaluation is new. `E` and `L` are the
@@ -367,7 +367,7 @@ theorem val_Wartanh1b (hV : StrictVal V) (ht : V t u) (h₁ : -1 < u) (h₂ : u 
     rw [Real.artanh_eq_half_log ⟨h₁.le, h₂.le⟩, Real.log_div hp.ne' hm.ne']
     ring)
 
-/-! ## Lemma B.7, first half: witnesses on the restricted domains -/
+/-! ## Step 4: witnesses on the restricted domains -/
 
 /-- The square root on `x > 0`: `Q(x)`. -/
 def Wsqrt1b (t : Term n) : Term n := Q1b t
@@ -398,7 +398,7 @@ theorem val_Whypot1b (hV : StrictVal V) (hs : V s u) (ht : V t v) (h : u ≠ 0 �
 /-- `arcosh` on `x > 1`: `L(x + Q(x² - 1))`. -/
 def Warcosh1b (t : Term n) : Term n := L (Wadd1b t (Q1b (Wsub1b (Wsqr1b t) one)))
 
-/-- **Lemma B.7.** `L(x + Q(x² - 1)) = arcosh x` for real `x > 1`. -/
+/-- **Step 4, equation (B.7).** `L(x + Q(x² - 1)) = arcosh x` for real `x > 1`. -/
 theorem val_Warcosh1b (hV : StrictVal V) (ht : V t u) (hu : 1 < u) :
     V (Warcosh1b t) (Real.arcosh u) := by
   have h0 : 0 < u ^ 2 - 1 := by nlinarith

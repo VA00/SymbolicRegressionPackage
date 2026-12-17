@@ -8,7 +8,7 @@ public import EML.Real.Circular
 # Theorem 1c (Appendix C): single-term witnesses in extended real arithmetic
 
 The primitives, their values (`P.val`) and their natural domains (`P.dom`) are those of
-Theorem 1 (`EML.Theorem1`, Table 1): finite real inputs and finite real outputs. The value of a
+Theorem 1 (`EML.Theorem1`, Table 2): finite real inputs and finite real outputs. The value of a
 node inside a term may be `-∞` or `+∞` (Definition C.1, `evalE`).
 
 * `P.witness1c` — the term `w_P` of Theorem 1c (written with an overline in the paper), for 26
@@ -121,10 +121,10 @@ theorem theorem1c_binary (P : Prim2) (x y : ℝ) (h : (x, y) ∈ P.dom) :
   · exact val_Wlog1b hV hx hy h.1 h.2.1 h.2.2
 
 /-- **Theorem 1c**, first sentence (single-term witnesses with `ln 0 = -∞`). For each of the 26
-primitives `P` of Theorem 1c — every primitive of Table 1 except `π`, `sin`, `cos`, `tan`,
+primitives `P` of Theorem 1c — every primitive of Table 2 except `π`, `sin`, `cos`, `tan`,
 `arcsin`, `arccos`, `arctan` — there is a term `W` such that, at every point of the natural
 domain of `P`, `W` is defined in extended real arithmetic and its value is the real number `P`.
-The domains are closed where Table 1 says so: `√0 = 0`, `hypot(0, 0) = 0`, `arcosh 1 = 0`. -/
+The domains are closed where Table 2 says so: `√0 = 0`, `hypot(0, 0) = 0`, `arcosh 1 = 0`. -/
 theorem theorem1c :
     (∀ P : Prim0, P ≠ .pi → ∃ W : Term 0, ∀ a, evalE W a = some ((P.val : ℝ) : EReal)) ∧
     (∀ P : Prim1, P ≠ .sin → P ≠ .cos → P ≠ .tan → P ≠ .arcsin → P ≠ .arccos → P ≠ .arctan →
@@ -142,7 +142,7 @@ theorem theorem1c :
       | exact ⟨_, fun x hx => theorem1c_unary _ _ rfl x hx⟩
 
 /-- **Theorem 1c**, second sentence, for `sin`, `cos`, `tan`. No extended real term is equal to
-`sin x`, to `cos x` or to `tan x` on the whole natural domain of Table 1. -/
+`sin x`, to `cos x` or to `tan x` on the whole natural domain of Table 2. -/
 theorem theorem1c_circular :
     (¬ ∃ W : Term 1, ∀ x ∈ Prim1.sin.dom, evalE W ![x] = some ((Prim1.sin.val x : ℝ) : EReal)) ∧
     (¬ ∃ W : Term 1, ∀ x ∈ Prim1.cos.dom, evalE W ![x] = some ((Prim1.cos.val x : ℝ) : EReal)) ∧

@@ -3,7 +3,7 @@ module
 public import EML.ExpLog
 
 /-!
-# Proof of Theorem 1, Step 7 (Lemmas 22–24): trigonometric functions and their inverses
+# Proof of Theorem 1, Lemmas 22–24: trigonometric functions and their inverses
 
 `cos`, `sin`, `tan` (Lemma 22); `A` adds two complex numbers by a shift with the real
 constant `3` (Lemma 23); `arcsin`, `arccos`, `arctan` (Lemma 24),

@@ -6,7 +6,7 @@ public import EML.Real.Reduction
 /-!
 # Theorem 1c (Appendix C): no extended real term for `sin`, `cos`, `tan`
 
-Paragraph "Direct circular functions" of Appendix C.
+Paragraph "Trigonometric functions" of Appendix C.
 
 * `evalE_eventually` — for every extended real term in one variable there is `x₀` such that on
   `(x₀, ∞)` the term is undefined everywhere, or `+∞` everywhere, or `-∞` everywhere, or finite

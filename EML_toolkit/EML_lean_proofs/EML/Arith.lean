@@ -3,7 +3,7 @@ module
 public import EML.Core
 
 /-!
-# Proof of Theorem 1, Step 4 (Lemmas 9–16): arithmetic for all real arguments
+# Proof of Theorem 1, Lemmas 9–16: arithmetic for all real arguments
 
 Terms: `U` (shift by `i`), and the witnesses `Wsub` (W₋), `Wadd` (W₊), `Wsqr`,
 `Whalf`, `Wmul` (W×), `Winv`, `Wdiv` (W/), `Wavg`.

@@ -5,7 +5,7 @@ public import EML.Real.Reduction
 /-!
 # Theorem 1c (Appendix C): every extended real term is continuous on its domain
 
-Paragraph "Absolute value, ReLU and the unit step" of Appendix C.
+The two closing paragraphs of Appendix C: absolute value, ReLU, max; continuity, the unit step.
 
 * `emlExpr`             — `exp p - ln q` written with Mathlib's extended exponential
   `EReal.exp : EReal → ℝ≥0∞` and extended logarithm `ENNReal.log : ℝ≥0∞ → EReal`.

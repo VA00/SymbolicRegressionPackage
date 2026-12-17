@@ -309,7 +309,7 @@ theorem exists_strict_on_subinterval (t : Term 1) {α β : ℝ} (hαβ : α < β
     exact (EReal.coe_ne_bot w hw.symm).elim
   · exact ⟨t', α', β', ha, hlt, hb, k⟩
 
-/-- The step from strict real to extended real terms in the paragraph "Inverse circular
+/-- The step from strict real to extended real terms in the paragraph "Inverse trigonometric
 functions": if no strict real term agrees with a function `f` on any open interval, then no
 extended real term agrees with `f` on any open interval. -/
 theorem no_extended_of_no_strict (f : ℝ → ℝ)

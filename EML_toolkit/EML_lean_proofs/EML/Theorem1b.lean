@@ -9,7 +9,7 @@ public import EML.Real.Hardy
 # Theorem 1b (Appendix B): single-term witnesses in strict real arithmetic
 
 The primitives, their values (`P.val`) and their natural domains (`P.dom`) are those of
-Theorem 1 (`EML.Theorem1`, Table 1). New here:
+Theorem 1 (`EML.Theorem1`, Table 2). New here:
 
 * `P.witness1b` — the strict real `eml` term `w_P` of Table B.1, for 23 of the 33 primitives:
   4 constants, 12 unary functions, 7 binary operations. It is `none` for the constant `π` and
@@ -130,7 +130,7 @@ theorem theorem1b_binary (P : Prim2) (W : Term 2) (hW : P.witness1b = some W) (x
   · exact val_Wlog1b hV hx hy h.1 h.2.1 h.2.2
 
 /-- **Theorem 1b**, first sentence (single-term witnesses in strict real arithmetic). For each
-of the 23 primitives `P` of Table B.1 — every primitive of Table 1 except `π`, `sin`, `cos`,
+of the 23 primitives `P` of Table B.1 — every primitive of Table 2 except `π`, `sin`, `cos`,
 `tan`, `arcsin`, `arccos`, `arctan`, `√`, `arcosh` and `hypot` — there is a term `W` such that,
 at every point of the natural domain of `P`, `W` is defined in strict real arithmetic and its
 value is `P`. -/
@@ -167,7 +167,7 @@ theorem theorem1b_restricted :
 
 /-- **Theorem 1b**, second sentence, for the three functions with an endpoint obstruction.
 No strict real term is equal to `√x`, to `hypot(x, y)` or to `arcosh x` on the whole natural
-domain of Table 1. -/
+domain of Table 2. -/
 theorem theorem1b_endpoints :
     (¬ ∃ W : Term 1, ∀ x ∈ Prim1.sqrt.dom, evalR W ![x] = some (Prim1.sqrt.val x)) ∧
     (¬ ∃ W : Term 2, ∀ p ∈ Prim2.hypot.dom,
@@ -178,7 +178,7 @@ theorem theorem1b_endpoints :
     fun ⟨W, hW⟩ => no_arcosh1b ⟨W, fun x hx => hW x hx⟩⟩
 
 /-- **Theorem 1b**, second sentence, for `sin`, `cos`, `tan`. No strict real term is equal to
-`sin x`, to `cos x` or to `tan x` on the whole natural domain of Table 1. -/
+`sin x`, to `cos x` or to `tan x` on the whole natural domain of Table 2. -/
 theorem theorem1b_circular :
     (¬ ∃ W : Term 1, ∀ x ∈ Prim1.sin.dom, evalR W ![x] = some (Prim1.sin.val x)) ∧
     (¬ ∃ W : Term 1, ∀ x ∈ Prim1.cos.dom, evalR W ![x] = some (Prim1.cos.val x)) ∧

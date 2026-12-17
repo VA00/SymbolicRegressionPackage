@@ -4,16 +4,16 @@ public import EML.Arith
 public import EML.Real.Strict
 
 /-!
-# Corollary 25 (All rationals)
+# Corollaries 25 and 26 (floor and ceiling, all positive rationals)
 
-* `rat_term r`, `corollary25_a` — part (a): every rational number `r` is the value of a closed
-  term in which every node has a real value and every logarithm is applied to a positive real
-  number. The terms are those of the paper: `n + 1 := S(n, -1)` (`pos_int`),
+* `rat_term r`, `corollary25_a` — Remark after Theorem 2, item 5: every rational number `r` is
+  the value of a closed term in which every node has a real value and every logarithm is applied
+  to a positive real number. The terms continue Lemma 6: `n + 1 := S(n, -1)` (`pos_int`),
   `1/q := E(N(L(q)))` and `p/q := D(p, q)` (`pos_rat`), `0 := L(1)`, `-r := N(r)`.
 * `val_S`, `val_N`, `val_D` — Lemmas 4, 5, 7 for real nodes, in the form of `EML.Real.Strict`.
-* `Wfloor`, `Wceil`, `eval_Wfloor`, `eval_Wceil` — part (b): `W_⌊⌋(x) = ⌊x⌋` and
+* `Wfloor`, `Wceil`, `eval_Wfloor`, `eval_Wceil` — Corollary 25: `W_⌊⌋(x) = ⌊x⌋` and
   `N(W_⌊⌋(N(x))) = ⌈x⌉` for every real `x`. `wfloor` is the term `w(x)` of the paper.
-* `R`, `eval_R` — part (c): `R(x) = 1/(2⌊x⌋ - x + 1)` for every real `x ≠ -1`.
+* `R`, `eval_R` — Corollary 26: `R(x) = 1/(2⌊x⌋ - x + 1)` for every real `x ≠ -1`.
 
 That `1, R(1), R(R(1)), …` are all positive rational numbers, each once (the theorem of Calkin,
 Wilf and Newman that the paper cites), is proved in `EML.CalkinWilf`.
@@ -90,7 +90,7 @@ def rat_term (r : ℚ) : Term n :=
   else if 0 < r then pos_rat (r.num.natAbs - 1) (r.den - 1)
   else N (pos_rat (r.num.natAbs - 1) (r.den - 1))
 
-/-- **Corollary 25 (a).** `rat_term r` has the value `r` in every evaluation that respects strict
+/-- **All rationals.** `rat_term r` has the value `r` in every evaluation that respects strict
 real nodes. -/
 theorem val_rat_term (hV : StrictVal V) (r : ℚ) : V (rat_term r) (r : ℝ) := by
   have hden : ((r.den - 1 : ℕ) : ℝ) + 1 = r.den := by
@@ -115,13 +115,13 @@ theorem val_rat_term (hV : StrictVal V) (r : ℚ) : V (rat_term r) (r : ℝ) := 
     have hn : (r.num : ℝ) < 0 := by exact_mod_cast Rat.num_neg.mpr hneg
     exact val_congr (val_N hV (hval h0)) (by rw [abs_of_neg hn, hr]; ring)
 
-/-- **Corollary 25 (a)**, in strict real arithmetic (Definition B.1): the closed term `rat_term r`
+/-- **All rationals**, in strict real arithmetic (Definition B.1): the closed term `rat_term r`
 is defined, so every node has a real value and every logarithm is applied to a positive real
 number, and its value is `r`. -/
 theorem corollary25_a (r : ℚ) (a : Fin n → ℝ) : evalR (rat_term r : Term n) a = some (r : ℝ) :=
   val_rat_term (strictVal_evalR a) r
 
-/-- **Corollary 25 (a)**, in the complex arithmetic of Theorem 1: the same term has the value
+/-- **All rationals**, in the complex arithmetic of Theorem 1: the same term has the value
 `r`. -/
 theorem corollary25_a_complex (r : ℚ) (a : Fin n → ℂ) :
     eval (rat_term r : Term n) a = some ((r : ℝ) : ℂ) :=
@@ -155,7 +155,7 @@ theorem eval_wfloor (ht : eval t a = some (x : ℂ)) :
     (ofReal_add_I_ne_one _) I_ne_zero
   exact eval_congr h (by linear_combination I_sq)
 
-/-- **Corollary 25 (b).** For every real `x`, `W_⌊⌋(x)` is defined and equals the floor `⌊x⌋`. -/
+/-- **Corollary 25.** For every real `x`, `W_⌊⌋(x)` is defined and equals the floor `⌊x⌋`. -/
 theorem eval_Wfloor (ht : eval t a = some (x : ℂ)) :
     eval (Wfloor t) a = some (((⌊x⌋ : ℤ) : ℝ) : ℂ) := by
   have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
@@ -197,7 +197,7 @@ theorem eval_Wfloor (ht : eval t a = some (x : ℂ)) :
   have h6 := eval_Whalf (eval_Wdiv h5 (eval_const_pi (a := a)) hpi.ne')
   exact eval_congr h6 (by congr 1; field_simp)
 
-/-- **Corollary 25 (b).** For every real `x`, `N(W_⌊⌋(N(x)))` equals the ceiling `⌈x⌉`. -/
+/-- **Corollary 25.** For every real `x`, `N(W_⌊⌋(N(x)))` equals the ceiling `⌈x⌉`. -/
 theorem eval_Wceil (ht : eval t a = some (x : ℂ)) :
     eval (Wceil t) a = some (((⌈x⌉ : ℤ) : ℝ) : ℂ) :=
   eval_congr (eval_N_real (eval_Wfloor (eval_N_real ht)))
@@ -215,7 +215,7 @@ theorem two_floor_sub_add_one_ne_zero (hx : x ≠ -1) : 2 * (⌊x⌋ : ℝ) - x 
   rw [hx', hm]
   norm_num
 
-/-- **Corollary 25 (c).** For every real `x ≠ -1`, `R(x)` is defined and
+/-- **Corollary 26.** For every real `x ≠ -1`, `R(x)` is defined and
 `R(x) = 1/(2⌊x⌋ - x + 1)`. -/
 theorem eval_R (ht : eval t a = some (x : ℂ)) (hx : x ≠ -1) :
     eval (R t) a = some (((2 * (⌊x⌋ : ℝ) - x + 1)⁻¹ : ℝ) : ℂ) :=

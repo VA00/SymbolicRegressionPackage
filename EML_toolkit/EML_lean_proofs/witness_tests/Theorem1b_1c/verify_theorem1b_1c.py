@@ -59,7 +59,7 @@ def eval_ext(t, env, memo):
     memo[t.id] = v
     return v
 
-# ---- Theorem 1b (Lemmas B.1-B.4, B.7); F, B, G, Q are the auxiliary terms of Appendix B ----
+# ---- Theorem 1b (Lemmas B.1-B.4, Step 4); F, B, G, Q are the auxiliary terms of Appendix B ----
 def E(t): return eml(t, ONE)
 def L(u): return eml(ONE, E(eml(ONE, u)))
 def F(t, v): return eml(t, E(v))

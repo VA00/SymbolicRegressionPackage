@@ -3,14 +3,14 @@ module
 public import EML.Trig
 
 /-!
-# Theorem 1: single-term witnesses for all 33 primitives of Table 1
+# Theorem 1: single-term witnesses for all 33 primitives of Table 2
 
-`Prim0`, `Prim1`, `Prim2` list the primitives of Table 1 by arity
+`Prim0`, `Prim1`, `Prim2` list the primitives of Table 2 by arity
 (5 constants, 20 unary functions, 8 binary operations).  For each primitive `P`:
 
 * `P.val`     — the real function (Mathlib's),
-* `P.dom`     — its natural domain (Table 1),
-* `P.witness` — the EML term `W_P` (Table 2).
+* `P.dom`     — its natural domain (Table 2),
+* `P.witness` — the EML term `W_P` (Table 3).
 
 `theorem1` says: for every `P` and every point of `P.dom`, the term `P.witness`
 is defined and its value is the real number `P.val`.  The witness depends on
@@ -26,16 +26,16 @@ namespace EML
 
 open Complex Term
 
-/-- The 5 constants of Table 1. -/
+/-- The 5 constants of Table 2. -/
 inductive Prim0
   | one | two | neg | e | pi
 
-/-- The 20 unary primitives of Table 1. -/
+/-- The 20 unary primitives of Table 2. -/
 inductive Prim1
   | exp | half | minus | sqr | sigmoid | sin | cos | arctan | sinh | cosh | tanh | arsinh
   | ln | inv | sqrt | tan | arcsin | arccos | arcosh | artanh
 
-/-- The 8 binary primitives of Table 1. -/
+/-- The 8 binary primitives of Table 2. -/
 inductive Prim2
   | plus | subtract | times | avg | hypot | divide | power | logarithm
 
@@ -89,7 +89,7 @@ noncomputable def val : Prim1 → ℝ → ℝ
   | arcosh => Real.arcosh
   | artanh => Real.artanh
 
-/-- The natural domain of a unary primitive (Table 1). -/
+/-- The natural domain of a unary primitive (Table 2). -/
 def dom : Prim1 → Set ℝ
   | ln => {x | 0 < x}
   | inv => {x | x ≠ 0}
@@ -101,7 +101,7 @@ def dom : Prim1 → Set ℝ
   | artanh => {x | -1 < x ∧ x < 1}
   | exp | half | minus | sqr | sigmoid | sin | cos | arctan | sinh | cosh | tanh | arsinh => Set.univ
 
-/-- The witness of a unary primitive (Table 2). -/
+/-- The witness of a unary primitive (Table 3). -/
 def witness : Prim1 → Term 1
   | exp => E x₁
   | half => Whalf x₁
@@ -139,14 +139,14 @@ noncomputable def val : Prim2 → ℝ → ℝ → ℝ
   | power => fun x y => x ^ y
   | logarithm => fun x y => Real.logb x y
 
-/-- The natural domain of a binary primitive (Table 1). -/
+/-- The natural domain of a binary primitive (Table 2). -/
 def dom : Prim2 → Set (ℝ × ℝ)
   | divide => {p | p.2 ≠ 0}
   | power => {p | 0 < p.1}
   | logarithm => {p | 0 < p.1 ∧ p.1 ≠ 1 ∧ 0 < p.2}
   | plus | subtract | times | avg | hypot => Set.univ
 
-/-- The witness of a binary primitive (Table 2). -/
+/-- The witness of a binary primitive (Table 3). -/
 def witness : Prim2 → Term 2
   | plus => Wadd x₂ y₂
   | subtract => Wsub x₂ y₂
@@ -211,7 +211,7 @@ theorem theorem1_binary (P : Prim2) (x y : ℝ) (h : (x, y) ∈ P.dom) :
   · exact eval_Wlog hx hy h.1 h.2.1 h.2.2
 
 /-- **Theorem 1** (single-term witnesses for all primitives). For every real primitive `P`
-of Table 1 there is an EML term `W` such that, at every point of the natural domain of `P`,
+of Table 2 there is an EML term `W` such that, at every point of the natural domain of `P`,
 `W` is defined and its value is the real number `P`. -/
 theorem theorem1 :
     (∀ P : Prim0, ∃ W : Term 0, ∀ a, eval W a = some ((P.val : ℝ) : ℂ)) ∧

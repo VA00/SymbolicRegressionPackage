@@ -11,11 +11,11 @@ undefined everywhere, or `0` everywhere, or positive everywhere, or negative eve
 `tan` on its natural domain: these functions change sign beyond every `x₀`
 (`no_sin1b`, `no_cos1b`, `no_tan1b`; paragraph "Sine, cosine and tangent" of Appendix B).
 
-The paper gives two arguments for this paragraph: Wilkie's theorem (the real exponential field
-is o-minimal), and Hardy's theorem on the functions built from `exp`, `ln` and the arithmetic
+The paper has two arguments: Wilkie's theorem (the real exponential field is o-minimal), in
+that paragraph, and Hardy's theorem on the functions built from `exp`, `ln` and the arithmetic
 operations (G. H. Hardy, *Properties of logarithmico-exponential functions*, Proc. London Math.
-Soc. (2) 10 (1912), 54-90). The second one is proved here, by Hardy's argument. No model theory
-is used.
+Soc. (2) 10 (1912), 54-90), in Appendix C. The second one is proved here, by Hardy's argument.
+No model theory is used.
 
 * `HardyClass H` — `H` is a set of functions `ℝ → ℝ`, looked at for large `x` only, that
   contains the constants and is closed under `+`, `×`, reciprocals of functions that do not

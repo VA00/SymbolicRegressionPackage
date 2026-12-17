@@ -152,7 +152,7 @@ Warsinh = lambda z: Wln(Wplus(z, Wsqrt(Wplus(one, Wsqr(z)))))
 Warcosh = lambda z: Wln(Wplus(z, Wx(Wsqrt(Wminus(z, one)), Wsqrt(Wplus(z, one)))))
 Warctan = lambda z: Wdiv(Wminus(Wln(Wplus(one, Wx(img, z))), Wln(Wminus(one, Wx(img, z)))), twoi)
 Wartanh = lambda z: Wdiv(Wminus(Wln(Wplus(one, z)), Wln(Wminus(one, z))), two)
-# Section A.4: Lemma A.12 and the examples
+# Section A.4: Lemma A.13 and the examples
 J = lambda z: Wx(Winv(z), z)
 WinvLean = lambda z: Wx(Winv(z), J(z))
 WlnLean = lambda z: Wx(Wln(z), J(z))

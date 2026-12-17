@@ -9,7 +9,7 @@ public import EML.Real.Strict
   with a real analytic function. Hence its domain is open (`isOpen_domR`).
 * `no_sqrt1b`, `no_hypot1b`, `no_arcosh1b` — no strict real term computes `√x` on `[0, ∞)`,
   `√(x² + y²)` on `ℝ²`, or `arcosh x` on `[1, ∞)`: the endpoint `0`, the origin and the
-  endpoint `1` are the obstructions (Lemma B.7 and the paragraph after it).
+  endpoint `1` are the obstructions (Theorem 1b', first two paragraphs of its proof).
 
 Only the differentiability of a term at the endpoint is used in the three obstructions.
 -/
@@ -134,7 +134,7 @@ theorem no_hypot1b :
     simp [Real.sqrt_sq_eq_abs]
   exact not_differentiableAt_abs_zero (hg.congr_of_eventuallyEq habs)
 
-/-- **Lemma B.7**, second half. No strict real term is equal to `arcosh x` on all of `[1, ∞)`.
+/-- **Theorem 1b'**, `arcosh`. No strict real term is equal to `arcosh x` on all of `[1, ∞)`.
 Differentiating `cosh(T(x)) = x` from the right at `1` gives `sinh(T(1)) T'(1) = 1`, although
 `T(1) = 0`. -/
 theorem no_arcosh1b :

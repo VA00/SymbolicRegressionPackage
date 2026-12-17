@@ -3,7 +3,7 @@ module
 public import EML.Rationals
 
 /-!
-# Corollary 25 (c), second half: the Calkin–Wilf sequence
+# Corollary 26, second half: the Calkin–Wilf sequence
 
 * `fusc` — Stern's diatomic sequence: `fusc 0 = 0`, `fusc 1 = 1`, `fusc (2n) = fusc n`,
   `fusc (2n+1) = fusc n + fusc (n+1)`.
@@ -15,7 +15,7 @@ public import EML.Rationals
   (Calkin and Wilf).
 * `exists_unique_newman_iterate` — every positive rational number occurs exactly once among
   `1, newman 1, newman (newman 1), …`.
-* `eval_R_iterate`, `corollary25_c` — the closed terms `1, R(1), R(R(1)), …` of Corollary 25
+* `eval_R_iterate`, `corollary25_c` — the closed terms `1, R(1), R(R(1)), …` of Corollary 26
   have the values `cw 1, cw 2, …`, and every positive rational number is the value of exactly
   one of them.
 
@@ -335,7 +335,7 @@ theorem eval_R_iterate (k : ℕ) :
     push_cast
     rw [one_div]
 
-/-- **Corollary 25 (c).** Every positive rational number is the value of exactly one of the
+/-- **Corollary 26.** Every positive rational number is the value of exactly one of the
 closed terms `1, R(1), R(R(1)), …`. -/
 theorem corollary25_c (r : ℚ) (hr : 0 < r) :
     ∃! k : ℕ, eval (R^[k] (one : Term n)) a = some ((r : ℝ) : ℂ) := by

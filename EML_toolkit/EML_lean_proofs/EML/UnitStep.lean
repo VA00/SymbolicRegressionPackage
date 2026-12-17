@@ -3,7 +3,7 @@ module
 public import EML.Arith
 
 /-!
-# Proof of Theorem 1, Step 5 (Lemmas 17–20)
+# Proof of Theorem 1, Lemmas 17–20
 
 Multiplication by `i` (`X`), the second branch of the logarithm (`T`),
 the exact unit step (`H`), the square root on `[0, ∞)` and the hypotenuse.

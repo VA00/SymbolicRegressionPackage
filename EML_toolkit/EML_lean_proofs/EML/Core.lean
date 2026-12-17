@@ -3,7 +3,7 @@ module
 public import EML.Basic
 
 /-!
-# Proof of Theorem 1, Steps 1–3 (Lemma 1, Corollary 2, Lemmas 3–8)
+# Proof of Theorem 1: Lemma 1, Corollary 2, Lemmas 3–8
 
 Each lemma of the paper is a theorem `eval_…` here. It reads:
 "if the argument terms have these values, then the new term is defined
@@ -21,7 +21,7 @@ open Complex Term
 
 variable {n : ℕ} {a : Fin n → ℂ} {s t : Term n} {u v z : ℂ} {x y : ℝ}
 
-/-! ## Step 1: exponential, logarithm, subtraction -/
+/-! ## Exponential, logarithm, subtraction -/
 
 /-- `E(z) := eml(z, 1)`. -/
 def E (t : Term n) : Term n := eml t one
@@ -149,7 +149,7 @@ theorem eval_S_real (hs : eval s a = some u) (ht : eval t a = some (y : ℂ)) (h
 theorem eval_S_zero (hs : eval s a = some 0) : eval (S s t) a = none :=
   eval_eml_undef_left (eval_eml_undef_right (eval_eml_undef_left (eval_eml_log_zero hs)))
 
-/-! ## Step 2: negation -/
+/-! ## Negation -/
 
 /-- `N(z) := S(1, S(e, S(S(e,1), z)))`. -/
 def N (t : Term n) : Term n := S one (S const_e (S (S const_e one) t))
@@ -191,7 +191,7 @@ theorem eval_N_mod (ht : eval t a = some z) :
   obtain ⟨k₃, h3⟩ := eval_S_mod eval_one h2 one_ne_zero
   exact ⟨k₁ - k₂ + k₃, eval_congr h3 (by push_cast; ring)⟩
 
-/-! ## Step 3: constants, products and quotients of non-zero numbers -/
+/-! ## Constants, products and quotients of non-zero numbers -/
 
 /-- `0 := L(1)`. -/
 def const_0 : Term n := L one
@@ -329,7 +329,7 @@ theorem eval_const_2ipi : eval (const_2ipi : Term n) a = some (2 * (I * Real.pi)
   eval_M eval_const_2 eval_const_ipi two_ne_zero (by norm_num)
     (ne_zero_of_im_ne_zero (by simp [Real.pi_ne_zero]))
 
-/-- The remark after Lemma 8: the closed term `L(-1)` has the same value `-iπ`.
+/-- The closed term `L(-1)` has the value `-iπ` (proof of Lemma 19; Section 4.1).
 It is not used in the witnesses. -/
 theorem eval_L_const_neg : eval (L (const_neg : Term n)) a = some (-(Real.pi * I)) := by
   have h := eval_L (eval_const_neg (a := a)) (by norm_num)

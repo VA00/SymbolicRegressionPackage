@@ -3,7 +3,7 @@ module
 public import EML.UnitStep
 
 /-!
-# Proof of Theorem 1, Step 6 (Lemma 21): exponential–logarithmic primitives
+# Proof of Theorem 1, Lemma 21: exponential–logarithmic primitives
 
 Items (a)–(i) of Lemma 21: `σ`, `pow`, `log`, `sinh`, `cosh`, `tanh`,
 `arsinh`, `arcosh` (including `arcosh 1 = 0`), `artanh`.

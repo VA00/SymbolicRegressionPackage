@@ -3,7 +3,7 @@ module
 public import EML.Complex.PowLog
 
 /-!
-# Section A.4: values at the exceptional points (Lemma A.12, Corollary A.13, examples)
+# Section A.4: values at the exceptional points (Lemma A.13, Corollary A.14, examples)
 
 The test for zero `J`, a prescribed value at one point (`G`), and the three examples of the
 paper: the reciprocal and the logarithm in Lean's convention (`1/0 = 0`, `Log 0 = 0`), and the
@@ -11,7 +11,7 @@ logarithm in the convention of the Wolfram Language (`Log 0 = ∞₋`). Theorem 
 on this file.
 
 The lemmas are stated for an argument term `t` with value `z`, so `J(t)` tests any term `t`
-for zero, e.g. `t = z - a` or `t = g(z)` (the remark after Corollary A.13).
+for zero, e.g. `t = z - a` or `t = g(z)` (the text after Corollary A.14).
 -/
 
 @[expose] public section
@@ -23,7 +23,7 @@ open Complex Term XC
 variable {n : ℕ} {a : Fin n → ℂ} {s t f c : Term n} {u : XC} {z w c₀ : ℂ}
 
 /-- `W×(∞±, w) = 0` for every `w ∈ ℂ`: `EML(∞₋, ∞±) = ∞₋`, `L(∞₋) = ∞₊`, `EML(∞₊, w) = ∞₊`,
-`E(∞₊) = ∞₊`, `W_inv(∞₊) = 0` (proof of Lemma A.12, proof of Corollary A.13). -/
+`E(∞₊) = ∞₊`, `W_inv(∞₊) = 0` (proof of Lemma A.13, proof of Corollary A.14). -/
 theorem evalX_Wmul1a_inf (hs : evalX s a = some ninf ∨ evalX s a = some pinf)
     (ht : evalX t a = some (num w)) : evalX (Wmul1a s t) a = some (num 0) := by
   have h1 : evalX (eml const_ninf s) a = some ninf := by
@@ -44,11 +44,11 @@ theorem evalX_Wmul1a_pinf_two : evalX (Wmul1a const_pinf const_2 : Term n) a = s
 /-- `J(z) := W×(W_inv(z), z)`, the test for zero. -/
 def J (t : Term n) : Term n := Wmul1a (Winv1a t) t
 
-/-- **Lemma A.12**: `J(z) = 1` for every `z ≠ 0`. -/
+/-- **Lemma A.13**: `J(z) = 1` for every `z ≠ 0`. -/
 theorem evalX_J (ht : evalX t a = some (num z)) (hz : z ≠ 0) : evalX (J t) a = some (num 1) :=
   evalX_congr (evalX_Wmul1a (evalX_Winv1a ht hz) ht) (by rw [inv_mul_cancel₀ hz])
 
-/-- **Lemma A.12**: `J(0) = 0`, because `W_inv(0) = ∞₊` and `W×(∞₊, 0) = 0`. -/
+/-- **Lemma A.13**: `J(0) = 0`, because `W_inv(0) = ∞₊` and `W×(∞₊, 0) = 0`. -/
 theorem evalX_J_zero (ht : evalX t a = some (num 0)) : evalX (J t) a = some (num 0) :=
   evalX_Wmul1a_inf (Or.inr (evalX_Winv1a_zero ht)) ht
 
@@ -56,7 +56,7 @@ theorem evalX_J_zero (ht : evalX t a = some (num 0)) : evalX (J t) a = some (num
 and `c` the term whose value is `c`. -/
 def G (f t c : Term n) : Term n := Wadd1a (Wmul1a f (J t)) (Wmul1a c (Wsub1a one (J t)))
 
-/-- **Corollary A.13**: `G(z) = F(z)` for every `z ≠ 0` with `F(z) ∈ ℂ`. -/
+/-- **Corollary A.14**: `G(z) = F(z)` for every `z ≠ 0` with `F(z) ∈ ℂ`. -/
 theorem evalX_G (hf : evalX f a = some (num w)) (ht : evalX t a = some (num z)) (hz : z ≠ 0)
     (hc : evalX c a = some (num c₀)) : evalX (G f t c) a = some (num w) := by
   have hJ := evalX_J ht hz
@@ -65,7 +65,7 @@ theorem evalX_G (hf : evalX f a = some (num w)) (ht : evalX t a = some (num z)) 
   congr 1
   ring
 
-/-- **Corollary A.13**: `G(0) = c` for `c ∈ ℂ`, if `F` is defined at `0`; its value there may be
+/-- **Corollary A.14**: `G(0) = c` for `c ∈ ℂ`, if `F` is defined at `0`; its value there may be
 a number, `∞₋` or `∞₊`. -/
 theorem evalX_G_zero (hf : evalX f a = some u) (ht : evalX t a = some (num 0))
     (hc : evalX c a = some (num c₀)) : evalX (G f t c) a = some (num c₀) := by

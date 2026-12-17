@@ -121,7 +121,7 @@ Q[t_] := \[CapitalEpsilon][whalf[L[t]]];
 warsinh[x_] := L[wplus[x, Q[wplus[1, wsqr[x]]]]];
 wartanh[x_] := whalf[wminus[L[wplus[1, x]], L[wminus[1, x]]]];
 
-(* Table B.2 and Lemma B.7: witnesses on restricted domains *)
+(* Table B.2 and Step 4: witnesses on restricted domains *)
 wsqrtPos[x_] := Q[x];
 whypotOff[x_, y_] := Q[wplus[wsqr[x], wsqr[y]]];
 warcoshGt1[x_] := L[wplus[x, Q[wminus[wsqr[x], 1]]]];

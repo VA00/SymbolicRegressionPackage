@@ -2,7 +2,7 @@
 
 (* verify_theorem1.wl
 
-   The witnesses of Theorem 1 (Lemmas 1-24) and the terms of Corollary 25 as
+   The witnesses of Theorem 1 (Lemmas 1-24) and the terms of Corollaries 25, 26 as
    Wolfram Language code, with exact checks.  Everything is built from eml and
    the constant 1.
 
@@ -40,7 +40,7 @@
    4. No message of the kernel is suppressed.  A run prints two kinds.
       eml::log0 appears at the three undefined points near the end; to report
       them is the purpose of that check.  N::meprec appears in the last check
-      of Corollary 25, at arguments with the denominator 5: the kernel then
+      of Corollary 26, at arguments with the denominator 5: the kernel then
       meets numbers such as Log[1 - (I/5) Pi - Log[-(-1)^(4/5)]], which is
       exactly 0, and cannot find an imaginary part numerically.  The values
       are then left in a longer form, and the comparison at the end still
@@ -58,22 +58,22 @@ ClearAll[eml, e, L, S, zero, neg, two, three, half, M, mipi, img, pi, pi2, twoi,
 ClearAll["\[CapitalEpsilon]", "\[CapitalNu]", "\[CapitalDelta]", "\[Tau]", "W\[Sigma]"];
 eml::log0 = "Log applied to 0.";
 emlCount = 0;
-watchReal = False; realNodes = True;   (* used for Corollary 25 (a) only *)
+watchReal = False; realNodes = True;   (* used for the rationals (a) only *)
 eml[z_, w_] := (emlCount++;
    If[PossibleZeroQ[w], Message[eml::log0]; Throw[$Failed, eml]];
    If[watchReal && ! (Element[z, Reals] === True && Positive[w] === True), realNodes = False];
    With[{v = Exp[z] - Log[w]}, TimeConstrained[Simplify[v], 2, v]]);
 
-(* Step 1: Lemma 1, Corollary 2, Lemmas 3-4 *)
+(* Lemma 1, Corollary 2, Lemmas 3-4 *)
 \[CapitalEpsilon][z_] := eml[z, 1];
 e = eml[1, 1];
 L[z_] := eml[1, \[CapitalEpsilon][eml[1, z]]];
 S[u_, v_] := eml[L[u], \[CapitalEpsilon][v]];
 
-(* Step 2: Lemma 5 *)
+(* Lemma 5 *)
 \[CapitalNu][z_] := S[1, S[e, S[S[e, 1], z]]];
 
-(* Step 3: Lemmas 6-8 *)
+(* Lemmas 6-8 *)
 zero = L[1];
 neg = \[CapitalNu][1];
 two = S[1, neg];
@@ -89,7 +89,7 @@ twoi = M[two, img];
 ipi = M[img, pi];
 twoipi = M[two, ipi];
 
-(* Step 4: Lemmas 9-16 *)
+(* Lemmas 9-16 *)
 U[x_] := eml[L[img], \[CapitalEpsilon][\[CapitalNu][x]]];
 Wminus[a_, b_] := S[S[U[a], b], img];
 Wplus[a_, b_] := S[S[U[a], \[CapitalNu][b]], img];
@@ -100,7 +100,7 @@ Winv[x_] := Wx[x, \[CapitalEpsilon][\[CapitalNu][L[Wsqr[x]]]]];
 Wdiv[x_, y_] := Wx[x, Winv[y]];
 Wavg[x_, y_] := Whalf[Wplus[x, y]];
 
-(* Step 5: Lemmas 17-20 *)
+(* Lemmas 17-20 *)
 X[x_] := S[M[U[x], img], neg];
 T[z_] := eml[L[ipi], \[CapitalEpsilon][eml[L[ipi], z]]];
 \[Tau][x_] := Wdiv[\[CapitalNu][x], Wplus[1, Wsqr[x]]];
@@ -109,7 +109,7 @@ H[x_] := S[\[CapitalDelta][T[w[x]], twoipi], \[CapitalDelta][L[w[x]], twoipi]];
 Wsqrt[x_] := Wminus[\[CapitalEpsilon][Whalf[L[Wplus[x, H[\[CapitalNu][x]]]]]], H[\[CapitalNu][x]]];
 Whypot[x_, y_] := Wsqrt[Wplus[Wsqr[x], Wsqr[y]]];
 
-(* Step 6: Lemma 21 *)
+(* Lemma 21 *)
 W\[Sigma][x_] := Winv[Wplus[1, \[CapitalEpsilon][\[CapitalNu][x]]]];
 Wpow[x_, y_] := \[CapitalEpsilon][Wx[y, L[x]]];
 Wlog[x_, y_] := Wdiv[L[y], L[x]];
@@ -120,12 +120,12 @@ Warsinh[x_] := L[Wplus[x, Wsqrt[Wplus[Wsqr[x], 1]]]];
 Warcosh[x_] := L[Wplus[x, Wsqrt[Wminus[Wsqr[x], 1]]]];
 Wartanh[x_] := Whalf[Wminus[L[Wplus[1, x]], L[Wminus[1, x]]]];
 
-(* Corollary 25 (All rationals), parts (b) and (c) *)
+(* Corollaries 25 and 26: floor, R *)
 wfl[x_] := M[U[Wx[pi, Wminus[1, Wx[two, x]]]], img];
 Wfloor[x_] := Whalf[Wdiv[S[M[img, S[wfl[x], S[wfl[x], 1]]], img], pi]];
 R[x_] := Winv[Wplus[Wminus[Wx[two, Wfloor[x]], x], 1]];
 
-(* Step 7: Lemmas 22-24 *)
+(* Lemmas 22-24 *)
 A[u_, v_] := S[S[S[three, \[CapitalNu][u]], \[CapitalNu][v]], three];
 Wcos[x_] := Whalf[S[\[CapitalEpsilon][X[x]], \[CapitalNu][\[CapitalEpsilon][X[\[CapitalNu][x]]]]]];
 Wsin[x_] := Wcos[Wminus[x, pi2]];
@@ -163,7 +163,7 @@ t0 = AbsoluteTime[];
 Print["--- constants (Corollary 2, Lemmas 6, 8) ---"];
 report["e, 0, -1, 2, 3, 1/2",
   MapThread[verdict, {{e, zero, neg, two, three, half}, {E, 0, -1, 2, 3, 1/2}}]];
-report["remark to Lemma 8: L(-1) = -i Pi", {verdict[L[neg], -I Pi]}];
+report["L(-1) = -i Pi (proof of Lemma 19)", {verdict[L[neg], -I Pi]}];
 report["-i Pi, i, Pi, Pi/2, 2i, i Pi, 2 Pi i",
   MapThread[verdict, {{mipi, img, pi, pi2, twoi, ipi, twoipi},
     {-I Pi, I, Pi, Pi/2, 2 I, I Pi, 2 Pi I}}]];
@@ -222,7 +222,7 @@ binary["log", Wlog, Log, Tuples[{{1/3, 2, 5/2}, {1/3, 1, 2, 10}}]];
 Print["--- undefined points (a logarithm of 0 must be reported) ---"];
 Print["S(0,1), ln 0, inv 0:  ", {verdict[S[0, 1], 0], verdict[L[0], 0], verdict[Winv[0], 0]}];
 
-Print["--- Corollary 25 (All rationals) ---"];
+Print["--- (a) all rationals, (b) Corollary 25, (c) Corollary 26 ---"];
 (* (a) rationals from terms whose nodes all have real values, every logarithm applied to a positive
    number: n+1 := S(n,-1), 1/q := E(N(L(q))), p/q := D(p,q), -r := N(r).  While watchReal is True,
    realNodes becomes False if a node gets a non-real first argument or a second argument that is not a

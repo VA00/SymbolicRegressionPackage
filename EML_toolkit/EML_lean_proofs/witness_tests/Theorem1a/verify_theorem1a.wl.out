@@ -72,12 +72,12 @@ ArcSinh                                          55 points   all exact
 ArcCosh                                          55 points   all exact
 ArcTanh, z != +-1                                53 points   all exact
 --- Section A.4: values at the exceptional points ---
-Lemma A.12: J(z) = 1 (z != 0), J(0) = 0          12 points   all exact
+Lemma A.13: J(z) = 1 (z != 0), J(0) = 0          12 points   all exact
 inv with inv(0) = 0 (Lean)                       12 points   all exact
 Log with Log(0) = 0 (Lean)                       12 points   all exact
 Log with Log(0) = -Infinity (Wolfram)            12 points   all exact
 d(z) = 1 on the negative real axis, else 0       10 points   all exact
 
-eml nodes evaluated: 239005;  time 46 s
+eml nodes evaluated: 239005;  time 29 s
 checks: 5101  (exact 5101, numeric 0, failed 0)
 RESULT: no failure.

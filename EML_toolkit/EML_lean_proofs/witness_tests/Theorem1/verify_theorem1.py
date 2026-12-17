@@ -31,14 +31,14 @@ def eml(z, w):
 
 
 one = mpf(1)
-# Step 1: Lemma 1, Corollary 2, Lemmas 3-4
+# Lemma 1, Corollary 2, Lemmas 3-4
 E = lambda z: eml(z, one)
 e = eml(one, one)
 L = lambda z: eml(one, E(eml(one, z)))
 S = lambda u, v: eml(L(u), E(v))
-# Step 2: Lemma 5
+# Lemma 5
 N = lambda z: S(one, S(e, S(S(e, one), z)))
-# Step 3: Lemmas 6-8
+# Lemmas 6-8
 zero = L(one)
 neg = N(one)
 two = S(one, neg)
@@ -53,7 +53,7 @@ PI2 = D(PI, two)
 twoi = M(two, img)
 ipi = M(img, PI)
 twoipi = M(two, ipi)
-# Step 4: Lemmas 9-16
+# Lemmas 9-16
 U = lambda x: eml(L(img), E(N(x)))
 Wminus = lambda a, b: S(S(U(a), b), img)
 Wplus = lambda a, b: S(S(U(a), N(b)), img)
@@ -63,7 +63,7 @@ Wx = lambda x, y: Whalf(Whalf(Wminus(Wsqr(Wplus(x, y)), Wsqr(Wminus(x, y)))))
 Winv = lambda x: Wx(x, E(N(L(Wsqr(x)))))
 Wdiv = lambda x, y: Wx(x, Winv(y))
 Wavg = lambda x, y: Whalf(Wplus(x, y))
-# Step 5: Lemmas 17-20
+# Lemmas 17-20
 X = lambda x: S(M(U(x), img), neg)
 T = lambda z: eml(L(ipi), E(eml(L(ipi), z)))
 tau = lambda x: Wdiv(N(x), Wplus(one, Wsqr(x)))
@@ -77,7 +77,7 @@ def H(x):
 
 Wsqrt = lambda x: Wminus(E(Whalf(L(Wplus(x, H(N(x)))))), H(N(x)))
 Whypot = lambda x, y: Wsqrt(Wplus(Wsqr(x), Wsqr(y)))
-# Step 6: Lemma 21
+# Lemma 21
 Wsigma = lambda x: Winv(Wplus(one, E(N(x))))
 Wpow = lambda x, y: E(Wx(y, L(x)))
 Wlog = lambda x, y: Wdiv(L(y), L(x))
@@ -87,7 +87,7 @@ Wtanh = lambda x: Wdiv(Wsinh(x), Wcosh(x))
 Warsinh = lambda x: L(Wplus(x, Wsqrt(Wplus(Wsqr(x), one))))
 Warcosh = lambda x: L(Wplus(x, Wsqrt(Wminus(Wsqr(x), one))))
 Wartanh = lambda x: Whalf(Wminus(L(Wplus(one, x)), L(Wminus(one, x))))
-# Step 7: Lemmas 22-24
+# Lemmas 22-24
 A = lambda u, v: S(S(S(three, N(u)), N(v)), three)
 Wcos = lambda x: Whalf(S(E(X(x)), N(E(X(N(x))))))
 Wsin = lambda x: Wcos(Wminus(x, PI2))
