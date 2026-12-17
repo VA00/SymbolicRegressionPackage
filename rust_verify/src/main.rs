@@ -1539,7 +1539,7 @@ try:
 except Exception:
     sys.exit(3)
 
-mp.mp.dps = 90
+mp.mp.dps = 128
 witness, target, kind = sys.argv[1], sys.argv[2], sys.argv[3]
 
 def parse_expr(s):
