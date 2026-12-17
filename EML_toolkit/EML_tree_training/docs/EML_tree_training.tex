@@ -1,0 +1,441 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Numerical experiments with EML tree training},pdfauthor={Andrzej Odrzywolek}}
+
+\DeclareMathOperator{\EML}{EML}
+\DeclareMathOperator{\Log}{Log}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Numerical experiments with EML tree training}
+\author{Andrzej Odrzywo{\l}ek}
+\date{Documentation for ``The Exp-Log Functions from a Single Binary Operator''}
+
+\begin{document}
+\maketitle
+
+\section{Parameterization of the master formula}
+\label{subsec:master}
+
+We use $\EML(a,b)=e^a-\Log b$ with the principal logarithm.
+The depth $d$ counts the EML nodes on a longest path from the root to
+a leaf. In a univariate tree each input slot $i$ above the bottom level
+selects a constant~1, the variable $x$ or its own child subtree $f_i$.
+The corresponding input in the continuous relaxation is
+$\alpha_i+\beta_i x+\gamma_i f_i(x)$, with nonnegative coefficients
+summing to one. At the bottom level there is no subtree, so the input
+is $\alpha_i+\beta_i x$. For the discrete expression we discard unused
+subtrees before evaluation.
+
+For depth~1, define the base tree
+\[
+F_1(x;\theta)=\EML(\alpha_1+\beta_1 x,\; \alpha_2+ \beta_2 x),
+\qquad
+\theta= \{ \alpha_1,\beta_1,\alpha_2,\beta_2 \},\quad
+\alpha_j+\beta_j=1.
+\]
+For $d\ge 2$, let $F_{d-1}^{(L)}(x;\theta_L)$ and
+$F_{d-1}^{(R)}(x;\theta_R)$ denote two independent depth-$(d-1)$ copies
+with their own parameter sets. Then the depth-$d$ master formula is
+\begin{equation}
+\label{master}
+F_d(x;\theta)=
+\EML \left(
+\alpha_1+\beta_1x+\gamma_1 F_{d-1}^{(L)}(x;\theta_L),\;
+\alpha_2+\beta_2x+\gamma_2 F_{d-1}^{(R)}(x;\theta_R)
+\right),
+\end{equation}
+with
+$\theta= \{ \alpha_1,\beta_1,\gamma_1,\alpha_2, \beta_2, \gamma_2,\theta_L,\theta_R \}$,
+$\alpha_j+\beta_j+\gamma_j=1$ for $j=1,2$. In the recursive formula above,
+$\alpha_1,\alpha_2,\beta_1,\beta_2, \gamma_1,\gamma_2$ refer only to the
+coefficients at the root node.
+
+For example, the depth-2 master formula is
+\begin{equation}
+F_2(x) = \EML \biggl[
+\alpha_1 + \beta_1 x + \gamma_1 \EML(\alpha_3 + \beta_3 x,\alpha_4 + \beta_4 x),
+\alpha_2 + \beta_2 x + \gamma_2 \EML(\alpha_5 + \beta_5 x,\alpha_6 + \beta_6 x)
+\biggr].
+\end{equation}
+Choosing $x$ and $1$ at the root gives $\exp(x)$, and choosing $1$
+twice gives $e$. To obtain $\exp(e^x)=\EML(\EML(x,1),1)$, set
+$(\alpha_1,\beta_1,\gamma_1)=(0,0,1)$,
+$(\alpha_2,\beta_2,\gamma_2)=(1,0,0)$,
+$(\alpha_3,\beta_3)=(0,1)$ and $(\alpha_4,\beta_4)=(1,0)$.
+Slots 5 and 6 are unused.
+The $2^d$ bottom slots and $2^d-2$ other slots give
+$2\cdot 2^d+3(2^d-2)=5\cdot 2^d-6$ coefficients before normalization,
+hence 14 at depth~2. By selecting the inputs recursively, we can
+represent every term over $1,x$ with an EML root and depth at most $d$.
+
+For readers accustomed to special-function notation, it is convenient to
+introduce the flattened shorthand
+\[
+T_{\EML,d}
+\left(
+x;
+\{a_1,a_2,\ldots,a_{k}\},
+\{b_1,b_2,\ldots,b_{k}\},
+\{c_1,c_2,\ldots,c_{k}\}
+\right),
+\qquad k=2^{d+1}-2,
+\]
+motivated by the call style of functions such as the hypergeometric PFQ
+${}_pF_q(z; \{ a_1, a_2, \ldots,  a_p \},\allowbreak\{ b_1, b_2, \ldots,  b_q  \} )$
+and Meijer-G. Here $d$ fixes the complete binary-tree topology, while the
+entries of these three lists are attached to the ordered input slots of
+the depth-$d$ tree in a fixed traversal, for example breadth-first order,
+always listing the left slot before the right slot at each node. The
+formal definition remains the recursive master formula~\eqref{master};
+$T_{\EML,d}$ is simply its flattened parameterization. At the bottom layer
+there is no child subtree, so the corresponding $c_i$ are zeros. One may
+either keep these zero entries in the $\{c_i\}$ list for a uniform
+MeijerG-style call signature, or omit them.
+
+\paragraph{Simplex reparameterization.}
+The three-way choice at each non-leaf slot ($a_i$: constant~1, $b_i$:
+variable~$x$, $c_i$: child subtree output) is encoded using two
+\emph{primitive} variables $u_i, v_i \in [0,1]$:
+\begin{align}
+\label{simplex}
+  a_i &= u_i, \\
+  b_i &= (1 - u_i)\, v_i, \nonumber \\
+  c_i &= (1 - u_i)\,(1 - v_i) \nonumber,
+\end{align}
+which automatically satisfy $a_i + b_i + c_i = 1$. At leaf slots (no
+child output), a single primitive $w_j \in [0,1]$ suffices: $a_j = w_j$,
+$b_j = 1 - w_j$. For depth~3 (7~internal nodes, 8~leaves), this reduces
+the 34~raw weights to 20 primitive variables.
+
+In the PyTorch implementation, the variables are stored as unconstrained
+logits and mapped through a softmax (for leaves, 3-way over $\{1, x, y\}$)
+or a sigmoid (for internal blend gates), controlled by a temperature
+parameter~$\tau$.
+
+\section{Fitting the logarithm in Mathematica}
+\label{subsec:logfit}
+
+The Mathematica notebook \texttt{Log\_fit.nb} fits $\ln(x)$ from
+sample data using the depth-3 master formula. The simplex
+parameterization~\eqref{simplex} reduces the 34 coefficients to 20
+free parameters. The notebook is in \path{EML_toolkit/EML_tree_training/}.
+
+\begin{itemize}
+  \item \textbf{Training data.} We use $N=49$ geometrically spaced points
+    $x_k=2^{k/12}$ for $k=-24,-23,\ldots,24$.
+
+  \item \textbf{Numerical stability.} The $\exp$ argument inside EML is
+    clipped to $[-20, 20]$, the $\log$ argument to $[10^{-8}, \infty)$,
+    and the EML output to $[-4, 4]$, preventing runaway values during
+    optimization.
+  \item \textbf{Objective.} $\mathcal{L} = \tfrac{1}{N}\sum_k
+      \bigl[f_{\mathrm{tree}}(x_k) - \ln x_k\bigr]^2 + \lambda \sum_j
+      p_j(1 - p_j)$, where the penalty coefficient $\lambda = 0.05$ and
+    $p_j \in [0,1]$ are the primitive variables. The second term is a
+    binarization penalty that drives all weights toward $\{0, 1\}$.
+  \item \textbf{Optimizer.} We use \texttt{NMinimize} with box
+    constraints $0\le p_j\le1$, the default method and
+    \texttt{MaxIterations} set to 1024.
+  \item \textbf{Snapping.} We convert the optimized parameters back to
+    coefficients, round those within $10^{-3}$ of 0 or 1 to the nearer
+    endpoint, and simplify the original tree without clipping.
+\end{itemize}
+For $x>0$ the resulting tree gives the identity
+\[
+  \EML(1,\EML(\EML(1,x),1))=e-\ln(\exp(e-\ln x))=\ln x .
+\]
+This symbolic check is separate from the numerical optimization.
+For the larger two-variable examples we use automatic differentiation.
+
+\section{Gradient-based training pipeline}
+\label{subsec:pipeline}
+
+The two-variable experiments use the v16 EML tree trainer with
+PyTorch~\cite{PyTorch2_2024}, \texttt{complex128} arithmetic and the
+Adam optimizer~\cite{KingmaBa2015Adam}. We report the batch specified by
+\texttt{depth\_2\_to\_6\_headless.sh} in the \texttt{PyTorch\_v16\_final}
+directory. This batch comprises 416 random starts and eight warm starts.
+
+\paragraph{Choice of inputs.}
+The trainer uses a more restricted tree than \eqref{master}.
+Variables occur only at depth $d$. At each leaf the three logits
+$\ell$ give weights $\operatorname{softmax}(\ell/\tau)$ on $1,x,y$.
+For each input to an EML node, the gate logit $g$ determines the blend
+\[
+  s+(1-s)f,\qquad s=\frac{1}{1+\exp(-g/\tau)},
+\]
+where $f$ is the child value, possibly a leaf. A positive logit favors
+the constant~1. The use of continuous weights is related to
+differentiable architecture search \cite{Liu2019DARTS}. The equation
+learner uses sparsity to obtain short expressions
+\cite{MartiusLampert2016EQL}, and neural arithmetic logic units use
+logarithms and exponentials to learn multiplication
+\cite{Trask2018NALU}.
+
+\paragraph{Training and test points.}
+The grid has 21 equally spaced values per coordinate on $[1,3]$,
+with spacing $0.1$. The trainer retains targets with finite real part
+and imaginary part of magnitude below $10^{-12}$. This leaves 441
+training points at depths 2, 3, 4 and 6. At depth~5 the argument of
+the outer logarithm is nonpositive at 63 points, leaving 378.
+For each target the trainer also draws points uniformly from
+$[0.5,5]^2$ with seed 12345 and retains the first 4000 that pass
+the same filter. These points play no role in the optimization.
+
+\paragraph{Optimization.}
+The training pipeline has three phases.
+\begin{enumerate}
+  \item \textbf{Search.} At temperature $\tau=2.5$ Adam minimizes
+    the mean squared error (MSE) $N^{-1}\sum_{k=1}^N |F_k-t_k|^2$
+    between predictions $F_k$ and targets $t_k$, plus a penalty on large
+    intermediate values. The penalty is $10^{-4}$ times the average
+    over tree levels of the mean of $\max(0,|v|-50)^2$ over node outputs
+    $v$ and training points at each level.
+  \item \textbf{Hardening.} The temperature decreases toward $0.01$,
+    making the choices more nearly discrete.
+    The loss now also penalizes leaf entropy and gate values away from
+    0 and 1. Both terms give greater weight to uncertain choices, and
+    their coefficients increase from zero toward $0.02$.
+  \item \textbf{Snapping.} The trainer selects the largest logit at
+    each leaf and sets the gate to 1 for $g\geq0$ and to 0 otherwise.
+    It evaluates the resulting tree on the training and test points.
+    We count a numerical fit when the training MSE after snapping is
+    below $10^{-20}$. This is the trainer's \texttt{symbol\_success}
+    criterion. Its looser \texttt{fit\_success} threshold of $10^{-6}$
+    gave identical counts in this batch.
+\end{enumerate}
+The search and hardening budgets were 6000 and 2000 iterations for
+random starts at depths 2--4, 9000 and 3000 for random starts at
+depths 5 and 6, and 3000 and 1200 for warm starts. The trainer can
+switch phases or stop early. The curves show the root mean squared
+error (RMSE), which excludes the penalty terms.
+
+\paragraph{Numerical safeguards.}
+Repeated exponentiation can overflow. The implementation blends the
+real and imaginary parts separately to avoid spurious $0\cdot\infty$
+products in complex multiplication. When a gate is sufficiently close
+to 1, the input is set directly to 1. After each EML application,
+\texttt{torch.nan\_to\_num} replaces NaNs by zero and infinities by
+signed bounds. Each component is then clipped to $[-C,C]$, with
+$C=10^{300}$ by default (\texttt{--eml-clamp}). After 50 consecutive
+nonfinite losses the trainer restores the best finite checkpoint if
+available. It stops the attempt at 100 restarts. These safeguards can
+change the value of an expression, so the resulting numerical scores
+cannot certify symbolic identities.
+
+\section{Target functions}
+\label{subsec:targets}
+
+The targets are EML self-compositions of increasing depth, chosen
+to test whether training can recover a function known to have a
+representation in the prescribed tree. Table~\ref{tbl:si-targets}
+pairs the trees with the closed forms used by the training code.
+The depth-3 tree exponentiates the depth-2 target. The depth-4
+tree applies the logarithm from the Mathematica example to
+$\EML(x,y)=e^x-\ln y$, which is positive on the training grid.
+
+\begin{table}[htbp]\centering
+\caption{Targets used in the training experiments. The leaf and
+internal node counts refer to the full binary tree before pruning.
+The closed forms agree with the displayed trees on the retained
+training points.}\label{tbl:si-targets}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c r r l l@{}}
+\toprule
+$d$ & Leaves & Internal nodes & EML expression & Closed form \\
+\midrule
+2 & 4  & 3  & $\EML(1, \EML(y, x))$
+  & $e - \ln(e^y - \ln x)$ \\
+3 & 8  & 7  & $\EML(\EML(1,\EML(y,x)),1)$
+  & $e^e/(e^y-\ln x)$ \\
+4 & 16 & 15 & $\EML(1,\EML(\EML(1,\EML(x,y)),1))$
+  & $\ln(e^x-\ln y)$ \\
+5 & 32 & 31 & $\EML(1, \EML(\EML(1, \EML(1, \EML(x,y))), 1))$
+  & $\ln(e - \ln(e^x - \ln y))$ \\
+6 & 64 & 63 & $\EML(1, \EML(\EML(\EML(1, \EML(\EML(x,y), 1)), 1), 1))$
+  & $e - y\exp(e - e^x)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Blind recovery from random initialization}
+\label{subsec:blind}
+
+Table~\ref{tbl:si-blind} gives the results for random starts. Each
+attempt uses a specified depth, initialization strategy and seed.
+The denominators include all attempted runs, including those that
+reached the restart limit. Each strategy starts with independent standard
+normal draws for leaf and gate logits, then shifts selected logits.
+\begin{itemize}
+  \item \texttt{biased} adds 2 to the constant-1 logit at each leaf
+    and 4 to each gate logit.
+  \item \texttt{uniform} leaves the leaf logits unchanged and adds 4
+    to each gate logit.
+  \item \texttt{xy\_biased} adds 1 to both variable logits at each
+    leaf and 4 to each gate logit.
+  \item \texttt{random\_hot} adds 3 to one randomly chosen logit at
+    each leaf. It shifts each gate logit by $+3$ with probability
+    $0.75$ and by $-3$ otherwise.
+\end{itemize}
+
+\begin{table}[htbp]\centering
+\caption{Random starts by depth. A fit requires training MSE below
+$10^{-20}$ after snapping. The restart column counts runs stopped at
+the restart limit.}\label{tbl:si-blind}
+\begin{tabular}{c r r r r l}
+\toprule
+Depth & Runs & Restart limit & Fits & Rate & Best snapped MSE \\
+\midrule
+2 &  32 &  0 & 32 & 100\%   & $0$ \\
+3 &  64 &  0 & 17 & 26.6\%  & $1.9 \times 10^{-31}$ \\
+4 &  64 &  1 & 15 & 23.4\%  & $1.9 \times 10^{-33}$ \\
+5 & 128 & 30 &  2 &  1.56\% & $2.7 \times 10^{-32}$ \\
+6 & 128 & 56 &  0 &  0\%    & $0.211$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Initialization strategy comparison}
+\label{subsec:strategies}
+
+Table~\ref{tbl:si-strategy} separates the results by strategy. For
+depth~2 each strategy used seeds 137--144. At depths 3 and 4 each
+used seeds 137--152. Several strategies therefore share the same
+random draws before the logit shifts. Their results are statistically
+dependent. At each of depths 5 and 6 we used two strategies,
+\texttt{random\_hot} with seeds 137--200 and \texttt{uniform} with
+seeds 1234--1297.
+
+\begin{table}[htbp]\centering
+\caption{Numerical fits per attempt by initialization strategy and
+depth. A dash indicates a strategy outside this batch at that depth.}
+\label{tbl:si-strategy}
+\begin{tabular}{l c c c c c}
+\toprule
+Strategy      & $d=2$  & $d=3$  & $d=4$  & $d=5$  & $d=6$  \\
+\midrule
+\texttt{biased}      & 8/8 & 4/16 & 2/16 & ---  & ---  \\
+\texttt{uniform}     & 8/8 & 4/16 & 3/16 & 1/64 & 0/64 \\
+\texttt{xy\_biased}  & 8/8 & 4/16 & 4/16 & ---  & ---  \\
+\texttt{random\_hot} & 8/8 & 5/16 & 6/16 & 1/64 & 0/64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At depth~5 the two fits used seed 197 for \texttt{random\_hot} and
+seed 1257 for \texttt{uniform}. Two fits provide little evidence for
+ranking strategies. At depth~6 neither strategy produced a fit. The
+lowest training MSE after snapping was approximately $0.211$, for
+\texttt{uniform} with seed 1273.
+
+\section{Warm-start validation}
+\label{subsec:warmstart}
+
+For the warm starts we encoded the known trees in
+Table~\ref{tbl:si-targets} with logits of magnitude 32. We then added
+independent Gaussian noise of standard deviation 12 to the logits.
+Each depth used four seeds, 2048--2051. All eight attempts met
+the numerical fit criterion.
+
+The trainer also checks how close the choices are to discrete values
+before snapping. At unit temperature it requires the highest probability
+at every leaf to be at least $0.99$ and each gate probability to be at
+most $0.01$ or at least $0.99$. This check includes unused subtrees.
+Table~\ref{tbl:si-warm} reports both tests.
+
+\begin{table}[htbp]\centering
+\caption{Warm starts with logit noise of standard deviation 12.
+The fourth column counts fits that also passed the probability check
+before snapping.}\label{tbl:si-warm}
+\begin{tabular}{c r r r l}
+\toprule
+Depth & Runs & Fits & Both tests & Best snapped MSE \\
+\midrule
+5 & 4 & 4 & 4 & $2.7 \times 10^{-32}$ \\
+6 & 4 & 4 & 0 & $3.5 \times 10^{-32}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At depth~6 each warm start had one or two uncertain choices before
+snapping. The small final errors therefore coexist with some ambiguity
+in the learned weights. Four warm starts per depth cannot establish
+the stability of an optimum.
+
+\section{Representative training curves}
+\label{subsec:curves}
+
+Figures~\ref{fig:loss-d4}--\ref{fig:loss-d5-warm} show four representative
+training runs.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.81\textwidth]{loss_d4_success.png}
+\caption{Depth~4, random start (\texttt{biased}, seed~137).
+The upper panel shows training RMSE on a logarithmic scale. Green
+tracks the continuous weights and dashed red their best RMSE so far.
+Blue dots show evaluations at $\tau=0.01$ and the black star marks
+the final snapped RMSE. The vertical dashed line marks the start of
+hardening. The lower panel shows temperature $\tau$, the leaf entropy
+penalty $H$ and the gate penalty $B$.}\label{fig:loss-d4}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.81\textwidth]{loss_d5_blind_success.png}
+\caption{Depth~5, one of the two fits from random starts
+(\texttt{random\_hot}, seed~197). The panels are as in
+Fig.~\ref{fig:loss-d4}.}\label{fig:loss-d5-blind}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.81\textwidth]{loss_d6_blind_fail.png}
+\caption{Depth~6, random start (\texttt{uniform}, seed~1234).
+The snapped tree misses the fit criterion. The panels are as in
+Fig.~\ref{fig:loss-d4}.}\label{fig:loss-d6}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.81\textwidth]{loss_d5_warmstart.png}
+\caption{Depth~5, warm start ($\sigma=12$, seed~2048).
+The panels are as in Fig.~\ref{fig:loss-d4}, with a shorter iteration
+range.}\label{fig:loss-d5-warm}
+\end{figure}
+
+\section{Discussion of training results}
+
+\begin{enumerate}
+  \item \textbf{Numerical agreement.} Of 416 random starts, 66 met the
+    training error threshold. All 66 and all eight warm-start fits
+    also had MSE below $10^{-20}$ on the 4000 additional points.
+    Proving an identity on the entire domain requires a separate
+    argument, as in the direct simplification of the logarithm.
+  \item \textbf{Sensitivity to initialization.} Of the 74 fits, only
+    the four depth-5 warm starts passed the additional check on all
+    leaf and gate probabilities. A good fit after rounding need not
+    imply that every learned choice was unambiguous.
+  \item \textbf{Dependence on the target.} The fraction of fits from
+    random starts fell from $32/32$ at depth~2 to $2/128$ at depth~5
+    and $0/128$ at depth~6. The target changes with depth, and the
+    initialization strategies and iteration budgets also vary. These
+    data cannot isolate the effect of depth or establish a scaling law.
+\end{enumerate}
+
+The experiment tests optimization on a small set of functions constructed
+from EML itself. It gives no comparison with symbolic regression methods
+such as AI Feynman, deep symbolic regression or PySR
+\cite{udrescu2020ai,petersen2021deep,cranmer2023pysr} on standard
+benchmarks. The depth-6 result illustrates the distinction between
+representing a function and finding a representation from sampled data.
+
+\bibliographystyle{plainnat}
+\bibliography{EML_tree_training}
+\end{document}

@@ -14,6 +14,7 @@ An EML term is written in Reverse Polish Notation (RPN) over leaves `1`, `x`, `y
 - `eml_mitm.cpp`, `mitm.inc`, `f32kern.h`, `f32gpu.cu` - Exhaustive table builder and meet-in-the-middle search engine (CPU + optional CUDA single-precision sieve) used to obtain the lower bounds `K_min` and optimal search terms (`s`) in Tables 10-12.
 - `eml_truth_branch.py`, `find_targets_branch.py`, `emlb.py` - High-precision `mpmath` enumerator used to verify small tables and to obtain the 6-point lower bound `K_min = 17` for principal `Log z` in Table 12.
 - `CUDA_recognizer/` - Earlier standalone FP32/complex32 GPU recognizers and Wolfram symbolic check notebook. See [CUDA_recognizer/README.md](CUDA_recognizer/README.md).
+- `docs/` - Standalone technical note on the RPN complexity search methodology and limits: [RPN_complexity_search.pdf](docs/RPN_complexity_search.pdf).
 
 ## Quick verification of Tables 10-12
 

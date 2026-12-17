@@ -1,0 +1,254 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Details of numerical exhaustive search for lower limit of RPN complexity K in EML form},pdfauthor={Andrzej Odrzywolek}}
+
+\DeclareMathOperator{\eml}{eml}
+\DeclareMathOperator{\EML}{EML}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\im}{Im}
+\newcommand{\Cstar}{\mathbb{C}^{*}}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Details of numerical exhaustive search for lower limit of RPN complexity $K$ in EML form}
+\author{Andrzej Odrzywo{\l}ek}
+\date{Documentation for ``The Exp-Log Functions from a Single Binary Operator''}
+
+\begin{document}
+\maketitle
+
+This document describes the searches behind
+Tables~10--12 of
+Section~5.2, starting with what distinguishes the four
+semantics.
+Over $\overline{\mathbb{R}}$ a finite value
+can arise in exactly one way that $\mathbb{R}$ does not have, namely
+$\overline{\eml}(-\infty,b)=-\ln b$; the shortest term of $-\infty$ is
+$\overline{\eml}(1,\overline{\eml}(1,0))$, with $K=11$. For example, $-1=\overline{\eml}(-\infty,e)$ has
+$K=15$, against $17$ over $\mathbb{R}$ and $\mathbb{C}$. Over
+$\mathbb{C}$ the gain comes from logarithms of negative numbers. The
+semantics can differ for one and the same number: $1/2$ needs $K=35$
+over $\mathbb{R}$, $31$ over $\mathbb{C}$ and $29$ over
+$\overline{\mathbb{R}}$.
+
+Over $\mathbb{C}_{\infty_{\pm}}$ a lower limit follows from
+Table~A.1. A term that never
+takes an infinite value is a term over $\mathbb{C}$. Otherwise, since a
+finite value comes from an infinite operand only as
+$\overline{\EML}(\infty_{-},w)=-\Log(w)$ with $w\in\Cstar$, the term contains such
+a node. An infinite value needs a subterm with the value $0$, and $0$
+needs $K=7$ (no shorter term vanishes, also not at the points at which
+functions are tested below); so $\infty_{+}=\overline{\EML}(z,0)$ needs $K\ge9$,
+$\infty_{-}=\overline{\EML}(z,\infty_{\pm})$ needs $K\ge11$, and the node
+$\overline{\EML}(\infty_{-},w)$ needs $K\ge13$. Hence the least $K$ over
+$\mathbb{C}_{\infty_{\pm}}$ is at least the smaller of $13$ and the
+least $K$ over $\mathbb{C}$, and the same argument gives the analogous
+statement for $\overline{\mathbb{R}}$ and $\mathbb{R}$. Moreover, a
+subterm with the value $\infty_{-}$ can be replaced by the shortest one,
+$\overline{\EML}(1,\overline{\EML}(1,0))$ with $K=11$, without changing the value of the
+term. The search over $\mathbb{C}_{\infty_{\pm}}$ is therefore the search
+over $\mathbb{C}$ with this one additional left operand, as over
+$\overline{\mathbb{R}}$. For constants it covers all terms up to $K=51$
+($K=55$ for the constants of Table~10 still without a term); the
+table of values was checked against an independent enumeration with
+1600 digits up to $K=27$, and the new terms were simplified exactly with
+Mathematica, whose arithmetic is that of
+Appendix~A. Negation of term $w$,
+$-w=\overline{\EML}(\infty_{-},e^{w})$, working for $-\pi < \im w \leq \pi$ requires fourteen
+symbols added to those defining $w$. So $-i\pi=\overline{\EML}(1,-e^{e})$ has $K=21$ against
+$23$ over $\mathbb{C}$, and $-1$, $-2$, $1/2$, $-1/2$, $1/3$,
+$i\pi$, $-i\pi/2$ and $-i$ have shorter terms
+than over $\mathbb{C}$ (Table~10).
+
+For a function, the search counts a term if it is defined and equal to
+the function at two fixed real points. Over $\mathbb{C}$ they are
+positive ($x=0.5772\ldots$ and $2.6854\ldots$; $y=1.2824\ldots$ and
+$0.9159\ldots$). The two values of
+$x$ lie on the two sides of $1$, so a term over $\mathbb{R}$ or
+$\overline{\mathbb{R}}$ has to cope with both signs of $\ln x$; this is
+why $x^{y}$ needs at least $K=29$ there even at these points, and
+$K=25$ over $\mathbb{C}$.
+Such a term is in general correct on a part of the domain only. The term
+of $\ln x$ with $K=7$ gives $\ln|x|-i\pi$ for $x<0$; the term of
+$\sqrt{x}$ with $K=37$ equals $\sqrt{x}$ for every $x>0$ except $x=1$,
+where it takes $\Log(0)$; over $\mathbb{R}$ the term
+$\eml(\ln(e-x),e^{e})$ of $-x$, with $K=17$,
+is defined only for $x<e$. Tables~11
+and~12 therefore
+ask for a term on a whole domain: Table~11 on the
+natural real domain of the function, in all four semantics, and
+Table~12 on its natural complex domain, over
+$\mathbb{C}$ and $\mathbb{C}_{\infty_{\pm}}$. The
+real domains of $\sqrt{x}$ and $x^{y}$ contain the point $x=0$, at which
+the semantics differ; these functions have an additional row for $x>0$.
+Over $\mathbb{R}$ no term equals $\sqrt{x}$ on $x\ge0$, or $x^{y}$ at
+$x=0$: a term over $\mathbb{R}$ is defined on an open set and analytic
+there (Lemma~B.6), and these functions are not analytic
+at $x=0$. Over $\mathbb{R}$ and $\overline{\mathbb{R}}$ the two points
+of the search are taken from the whole natural real domain:
+$x=-3.3598\ldots$ and $2.8077\ldots$, $y=3.2758\ldots$ and
+$-1.2824\ldots$ for a function of all real arguments, and for $x^{y}$
+the positive values of $x$ with $y=1.2824\ldots$ and $-0.9159\ldots$;
+for $\ln x$, $\sqrt{x}$ and $\log_{x}y$ the positive points remain. With
+them the search finds $-x=\eml(\ln(e^{x}-x),e^{e^{x}})$, again with
+$K=17$ and defined for every real $x$, since $e^{x}-x\ge1$, and it
+excludes a term of $x^{y}$ with $K\le43$. Over $\mathbb{R}$ and
+$\overline{\mathbb{R}}$, $K_{\min}$ comes from these points and holds on
+the natural real domain; over $\mathbb{C}$ it comes
+from the two positive points, so it holds in every row of a function. $K_{\max}$ is the length of the
+shortest term that equals the function at all test points of its row
+(positive and negative, zero where it belongs to the domain, complex
+points, also with $|\im z|>\pi$, and points of the negative
+real axis; up to 59 points), evaluated
+in the semantics of its column with 128 and 256 digits. This is a
+numerical check, not a proof. The witnesses of
+Theorems~1 and~1a, which are
+correct on the whole domain, are much longer.
+
+\paragraph{Method.}
+The values of all terms with $n$ leaves are generated from the values
+of the terms with fewer leaves, as $e^{a}-\Log b$ with $a$ and $b$ taken
+from the levels $i$ and $n-i$. A value that has already occurred with
+fewer leaves is dropped, so the level at which a number first appears
+gives its least~$K$. This table of all distinct values was built up to
+$K=39$ over $\mathbb{C}$ ($4.1\times10^{8}$ values) and over
+$\overline{\mathbb{R}}$, up to $K=41$ over $\mathbb{R}$, and up to
+$K=39$ over $\mathbb{C}_{\infty_{\pm}}$; for functions of one variable
+up to $K=25$ and of two variables up to $K=19$, in each of the first
+three semantics, and with the test points of both signs up to $K=31$
+and $K=25$ over $\mathbb{R}$ and $\overline{\mathbb{R}}$ ($K=21$ for
+$x^{y}$). Larger terms were searched by a meet in the
+middle. A term is a path from its root down to a pair of table entries,
+with a table entry attached at every step; the target value is carried
+down this path by inverting $\EML$ step by step, until the table can be
+consulted. Over $\mathbb{C}$ the inverse of $\exp$ has many branches;
+to cover all of them, the terms with up to $n-2$ leaves are in addition
+evaluated directly (a sieve in single precision on a graphics card,
+then double, quadruple and multiple precision for what the sieve cannot
+exclude).
+
+Numbers are compared in quadruple precision, with a bound on the error
+of every value. What this cannot decide, and a coincidence of two
+values, is evaluated again from the leaves with 2304~bits (for an
+exception see \emph{Duplicates} below). Two terms
+are taken to have the same value if they agree to these 2304 bits
+(about 690 decimal digits), and a quantity that vanishes to this
+precision is taken to be zero. A ``least $K$'' of
+Tables~10--12 is therefore the result of an exhaustive
+numerical search, not a proof of minimality. That every term behind an
+entry has the value claimed was checked separately, with several
+hundred digits in its own semantics; the terms of the constants over
+$\mathbb{C}$ were in addition simplified exactly, node by node, with
+Mathematica.
+
+\paragraph{Limits of a numerical search.}
+Four restrictions qualify the word exhaustive.
+
+\emph{Range.} A term with an intermediate value outside
+$[10^{-290},10^{290}]$ in modulus is not followed. Iterated
+exponentials leave every floating-point range at once:
+$e^{e^{e^{e}}}\approx10^{1.6\times10^{6}}$.
+
+\emph{Resolution.} Up to $K=51$ over $\mathbb{C}$ and
+$\mathbb{C}_{\infty_{\pm}}$, and $K=63$ over
+$\mathbb{R}$ and $\overline{\mathbb{R}}$, the search covers
+all terms of constants within this range (for the constants of
+Table~10 still without a term up to $K=57$ over
+$\mathbb{C}$, $K=55$ over $\mathbb{C}_{\infty_{\pm}}$ and $K=65$ over
+$\mathbb{R}$); for functions of one and of
+two variables it does so up to $K=57$ and $K=49$ over $\mathbb{R}$ and
+$\overline{\mathbb{R}}$ ($K=43$ for $x^{y}$; $K=47$ and $K=35$ for
+$\sqrt{x}$ and $\log_{x}y$, with the positive points), and up to $K=25$
+and $K=19$ over $\mathbb{C}$.
+Beyond these limits the search over $\mathbb{C}$ and
+$\mathbb{C}_{\infty_{\pm}}$ covers the terms in which no
+operation works below the resolution $2^{-94}$: no operand is smaller
+than the other by more than this factor, no difference cancels to less
+than this fraction of its operands, and no exponential is taken of a
+number that small. We call such terms \emph{clean}; entries that rest
+on this restriction are marked in the tables. The clean terms are
+covered up to $K=65$ over $\mathbb{C}$ and $K=61$ over
+$\mathbb{C}_{\infty_{\pm}}$. For functions over
+$\mathbb{C}$ the search above the table is restricted further, to one
+branch of the inverse of $\exp$.
+
+\emph{Duplicates.} One class of table entries is identified by 113 bits
+and a first-order displacement only; a candidate of this class that
+agrees with a stored entry in both is dropped without the comparison at
+2304 bits. A table built with that comparison has 57 more values over
+$\mathbb{R}$ up to $K=35$. None of them is a constant of
+Table~10, and with it ten constants with least $K$
+between $41$ and $63$ (among them $1/3$ and $\sqrt{2}$) were found again at the same $K$; but the table
+behind the lower limits does not hold every value.
+
+\emph{False identities.} Finite precision produces terms that agree
+with a target to hundreds of digits and are not equal to it. Over
+$\mathbb{R}$ the term \texttt{111E1111EE1E1E1EE11E1E1EE1EEE1E} with
+$K=31$ differs from $1/2$ by $7.2\times10^{-116}$. It is the term of
+$1/2$ over $\overline{\mathbb{R}}$ ($K=29$), with the number
+$-261.0\ldots$ in the place of $-\infty$, so that
+$e^{-261}\approx4\times10^{-114}$ stands where $e^{-\infty}=0$ should.
+It passes every test in double precision. Floating-point arithmetic
+does the same on its own: in IEEE double precision $e^{e^{e^{e}}}$
+evaluates to $+\infty$ and $e^{-e^{e^{e}}}$ to $0$. A search that
+evaluates terms in single or double precision therefore works in a
+separate semantics, which depends on the number format and admits terms
+that are identities in no exact semantics. For $x/2$ over $\mathbb{R}$
+such a search reports a term with $K=31$; it is again a shadow of the
+term that equals $x/2$ over $\overline{\mathbb{R}}$ at the two positive
+points ($K=29$) and differs from $x/2$ by
+$7\times10^{-23}$ at the point where it is tested, while the least $K$
+over $\mathbb{R}$ at these points is $35$. On the whole real line $x/2$ needs $K>57$ over
+$\mathbb{R}$ and $\overline{\mathbb{R}}$
+(Table~11).
+
+\paragraph{Upper limits by construction.}
+Where the search has not reached a number, an explicit term gives an
+upper limit. Such terms are built from shorter ones with
+$A-B=\EML(\Log A,e^{B})$, with
+$\Log z=\EML(1,\EML(\EML(1,z),1))$ for $z$ off the negative real axis
+(Lemma~3), which has six symbols more than
+$z$, and with $e^{z}=\EML(z,1)$, which has two more. From the shortest
+terms of $-i\pi$ ($K=23$) and of $-i$ ($K=59$) one obtains
+\[
+  \ln\pi=\Log(-i\pi)-\Log(-i)
+        =\EML\bigl(\Log\Log(-i\pi),\,-i\bigr),
+  \qquad
+  \pi=\EML(\ln\pi,1),
+\]
+with $K=95$ and $K=97$, where the compiler gives $K=193$ for $\pi$. The
+search excludes a term of $\pi$ with $K\le57$, and a clean one with
+$K\le65$, so the least $K$ of $\pi$ over $\mathbb{C}$ lies between $59$
+and $97$. Over $\mathbb{R}$ and $\overline{\mathbb{R}}$ no term of
+$\pi$ is known.
+
+The output of the EML compiler is a term over
+$\mathbb{C}_{\infty_{\pm}}$ only: the compiler writes $-z$ as
+$\overline{\EML}(\Log(0),e^{z})$, with $\Log(0)=\infty_{-}$. Even there its terms
+are not always the principal values: its term of $\sqrt{z}$ ($K=139$)
+gives $-i\sqrt{2}$ at $z=-2$, and its term of $z^{2}$ gives $\infty_{+}$
+at $z=0$. A compiler term is therefore an upper limit only in the rows
+where it passes the test above (mark~c); over $\mathbb{R}$ and
+$\overline{\mathbb{R}}$ a compiler for the real semantics, which would
+give upper limits in every row, does not exist yet. The upper limits
+marked h in these two columns of Table~11 were
+built by hand from $g=e^{x}-x\ge1$ and $\ln g$, as the terms of
+Appendix~B, so that every logarithm is taken of a
+positive number on the whole domain of the row; for example
+$x/2=e^{x-\ln 2}-e^{\ln g-\ln 2}$, with $K=77$.
+
+Two regularities of the results are worth recording. The integers $2$ to
+$5$ (Table~10 lists $2$ and $3$) form one family with $K=10n-1$: starting from $e-1=\EML(1,e)$, one
+is taken off by $\EML(\Log(e-k),e)=e-k-1$ at the cost of ten symbols,
+and finally $n=\EML(1,\EML(e-n,1))$. The same construction gives every integer
+$n\ge2$; the search shows that it is the shortest one for $n\le5$ over
+$\mathbb{C}$. Secondly, $-i$ ($K=59$) is shorter than $i$ ($K=67$): the
+cheapest imaginary number is $-i\pi=\EML(1,-e^{e})$, because the
+principal $\Log$ of a negative number has the imaginary part $+\pi$ and
+$\EML$ subtracts it; $-i\pi/2$ is obtained from it with $\ln2$, while
+$+i\pi/2$ needs $\Log(-2)$, and $-2$ is eight symbols longer than $2$.
+
+\end{document}

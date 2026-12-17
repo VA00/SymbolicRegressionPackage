@@ -16,6 +16,8 @@ bootstrapped EML reconstruction chain.
   used as symbolic input
 - `rust_verify.log`: earlier non-branch-aware Rust witness chain
 - `Symbolic_Simplification_Discovery_Chain.nb`: symbolic simplification notebook
+- `docs/`: technical note on discovery witnesses, impostors, and branch-aware
+  verification ([Reduction_procedure_details.pdf](docs/Reduction_procedure_details.pdf))
 
 ## Requirements
 

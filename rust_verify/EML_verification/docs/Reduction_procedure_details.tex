@@ -1,0 +1,91 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Technical details of the discovery procedure},pdfauthor={Andrzej Odrzywolek}}
+
+\DeclareMathOperator{\EML}{EML}
+\DeclareMathOperator{\arcosh}{arcosh}
+\setlength{\emergencystretch}{1.5em}
+
+\title{Technical details of the discovery procedure}
+\author{Andrzej Odrzywo{\l}ek}
+\date{Documentation for ``The Exp-Log Functions from a Single Binary Operator''}
+
+\begin{document}
+\maketitle
+
+\paragraph{Discovery witnesses versus symbolic identities.}
+The witnesses printed by the search programs are \emph{discovery witnesses
+at probe points}, not yet final symbolic formulas.
+For example, the output $\EML(\ln\gamma,\exp A)$ means that a pattern with
+$K=5$ agrees numerically with $\gamma-A$. It does \emph{not} yet
+mean that the general symbolic identity for $x - y$ has been found, or
+proved. But it is probable.
+
+\paragraph{False positives and impostors.}
+A numerical match is a candidate, subject to further verification. Search occasionally produced false positives, some surviving
+all 16~digits of agreement in double precision, forming floating-point identities.
+
+A representative example is the expression
+\[
+  \EML(\EML(\EML(1, \EML(0, \EML(A, \gamma))),\; \EML(\gamma, A)),\; \EML(1, 1)),
+\]
+which evaluates to $\approx -0.9999999999999998$ --- within one unit in the
+last place (ULP) of~$-1$ in IEEE\,754 double precision, but clearly
+distinguishable from~$-1$ at 64-digit precision
+($\approx -0.99999999999999980\ldots$). Such impostors pass all 16~decimal
+digits of the double-precision sieve yet are not symbolically correct
+identities.
+
+These experiences motivated several safeguards in the Rust reimplementation:
+(i)~re-checking all candidates in \texttt{mpmath} (Johansson et~al., 2023,
+\url{https://mpmath.org/}) at 128-digit
+precision; (ii)~testing at \emph{all four} probe constants, also with
+changed sign, not just one; and (iii)~the ``flaky witness'' detector
+described below. The Wolfram Mathematica original \texttt{VerifyBaseSet}
+does not include safeguards (ii) and (iii).
+
+\paragraph{Flaky witnesses and branch-cut disagreements.}
+An additional safeguard, implemented only in the Rust version (enabled by
+the \texttt{--explain} switch), is the ``flaky witness'' detector: when a
+candidate identity passes at one probe point but fails at another, it is
+rejected and the search continues. Since all generated expressions are
+compositions of analytic functions, the disagreement is not caused by a
+measure-zero coincidence but by a \emph{branch-cut mismatch}: the candidate
+is a valid identity on a different Riemann sheet, not on the principal
+branch we require. Section~3.4 gives an example of such a
+rejection ($\arcsin$ at $K=4$, which passed at $x = \gamma$ but
+failed at $x = -\gamma$). In every observed case, the search eventually
+finds an alternative witness that is valid on the standard principal
+branch.
+
+\paragraph{Inverse trigonometric and hyperbolic functions; branch caveats.}
+For some functions, especially the inverse trigonometric and hyperbolic
+ones ($\arcosh$, $\arccos$, \ldots), complex-branch issues can let an
+\emph{incorrect-on-the-real-axis} formula appear in the discovery chain
+even though a correct formula exists. The textbook identity
+$\arcosh{x} = \log \left(x+\sqrt{x-1}\,\sqrt{x+1}\right)$ has $K=12$, far beyond the search horizon, so it cannot be discovered
+directly.
+
+The remedy is branch-aware verification, enabled in
+\texttt{rust\_verify}. It checks witnesses on the standard principal
+branch rather than at a single probe point, eliminating the impostors
+described above. The cost is roughly a 50$\times$ slowdown.
+
+We adopt branch-aware search in Table~6. Since the goal of
+the procedure is \emph{discovery}, not proof, we accept witnesses that
+are valid on the principal branch on a real interval, even when they
+disagree with the textbook formula off that interval. The accepted witness for $\arcosh{x}$ in
+Table~6 is valid for $x>-1$ but differs from the textbook
+formula, which has a branch cut from $-\infty$ to $1$. Well-known
+textbook formulas can then be inserted by hand, as is done in practice
+for the EML compiler (Sect.~4.1) and in the proof of
+Theorem~1a (Lemma~A.11). Yet another method to circumvent
+the above issues, used in \texttt{rust\_autogen\_*}, is to simply stop
+the search earlier, without reconstructing all primitives from
+Table~1.
+
+\end{document}

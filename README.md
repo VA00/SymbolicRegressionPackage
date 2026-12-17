@@ -18,10 +18,17 @@ Check out examples from `SymbolicRegressionPackage_Examples.nb`.
 
 ## Repository structure
 
-- `SymbolicRegression.m` — main Mathematica package
-- `EML_toolkit/` — Lean 4 proofs, EML compiler (Python) with its numerical test harnesses (C, NumPy, PyTorch, mpmath), figure scripts, PyTorch tree trainer, and shortest-expression search tools
-- `rust_*/` — Rust reimplementation of the bootstrapping procedure and search tools (~35 s vs ~40 min in Mathematica); `rust_verify/EML_verification/` holds the symbolic verification notebooks
-- `rust_verify_parallel/` — parallel, single-probe numerical sieve for rapidly finding candidate reconstruction formulas; candidates require separate verification
+- [`SymbolicRegression.m`](SymbolicRegression.m) — main Mathematica package
+- [`EML_toolkit/`](EML_toolkit/) — Lean 4 proofs, EML compiler (Python) with its numerical test harnesses (C, NumPy, PyTorch, mpmath), figure scripts, PyTorch tree trainer, and shortest-expression search tools
+- `rust_*/` — Rust reimplementation of the bootstrapping procedure and search tools (~35 s vs ~40 min in Mathematica); [`rust_verify/EML_verification/`](rust_verify/EML_verification/) holds the symbolic verification scripts and notebooks
+- [`rust_verify_parallel/`](rust_verify_parallel/) — parallel, single-probe numerical sieve for rapidly finding candidate reconstruction formulas; candidates require separate verification
+
+## Documentation
+
+- [Software and reproducibility](EML_toolkit/docs/Software_and_reproducibility.pdf)
+- [RPN complexity search](EML_toolkit/EML_RPN_complexity/docs/RPN_complexity_search.pdf)
+- [EML tree training](EML_toolkit/EML_tree_training/docs/EML_tree_training.pdf)
+- [Discovery procedure details](rust_verify/EML_verification/docs/Reduction_procedure_details.pdf)
 
 
 ## Requirements
