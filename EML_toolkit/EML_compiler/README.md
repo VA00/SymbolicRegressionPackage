@@ -244,3 +244,22 @@ python test_eml_binary_mpmath.py
 - `torch` runs the full grid in parallel as a `torch.complex128` tensor.
 - `mpmath` defaults to 128-digit precision (`mp.dps = 128`); rerun its suite with `python run_unary_suite_mpmath.py --dps 256` to increase `mp.dps`.
 - Generated files such as `test_eml_numpy.py`, `test_eml_binary_numpy.py`, `test_eml_torch.py`, `test_eml_binary_torch.py`, `test_eml_mpmath.py`, `test_eml_binary_mpmath.py`, `test_eml_binary.c`, `test_eml_binary`, `test_eml_binary.exe`, `eml_math_binary.h`, and the suite reports are disposable build artifacts.
+
+## Caveats
+
+The EML compiler is intended to work under `ceml(z, w) = cexp(z) - clog(w)` grammar (4d) of main EML article. This is not identical to (4a) standard complex grammar with two directed infinities, following Wolfram Mathematica convention. This is because IEE754 complex is always composed of two independent floats, of which each can be `+inf` or `-inf`, for real and imaginary part separately. For example, in Mathematica we have:
+
+```mathematica
+In[1]:= multiply = EML[EML[EML[1, EML[EML[1, EML[1, EML[EML[1, x], 1]]], 1]], EML[EML[EML[1, EML[EML[1, EML[1, EML[EML[1, 1], 1]]], 1]], EML[EML[1, EML[EML[1, y], 1]], 1]], 1]], 1];
+
+In[2]:= multiply /. EML -> Function[{x, y}, Exp[x] - Log[y]]
+Out[2]= x y
+
+In[3]:= multiply /. EML -> Function[{x, y}, Exp[x] - Log[y]] /. {x -> 0, y -> 1}
+Out[3]= 0
+
+In[4]:= multiply /. {x -> 0, y -> 1} /. EML -> Function[{x, y}, Exp[x] - Log[y]]
+Out[4]= \[Infinity] (* FullForm: DirectedInfinity[1] *)
+```
+
+Despite result being automatically simplified to `x*y`, EML formula is not working for all inputs, as above example clearly demonstrate.
