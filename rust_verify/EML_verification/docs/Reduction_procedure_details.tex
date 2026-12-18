@@ -40,13 +40,11 @@ distinguishable from~$-1$ at 64-digit precision
 digits of the double-precision sieve yet are not symbolically correct
 identities.
 
-These experiences motivated several safeguards in the Rust reimplementation:
-(i)~re-checking all candidates in \texttt{mpmath} (Johansson et~al., 2023,
-\url{https://mpmath.org/}) at 128-digit
-precision; (ii)~testing at \emph{all four} probe constants, also with
-changed sign, not just one; and (iii)~the ``flaky witness'' detector
-described below. The Wolfram Mathematica original \texttt{VerifyBaseSet}
-does not include safeguards (ii) and (iii).
+These experiences motivated several safeguards in the Rust reimplementation:\\
+(i)~re-checking all candidates in \texttt{mpmath} (Johansson et~al., 2023, \url{https://mpmath.org/}) at 128-digit precision;\\ 
+(ii)~testing at \emph{all four} probe constants (Table~5 of the main EML article), also with changed sign, not just one; and \\
+(iii)~the ``flaky witness'' detector described below. 
+The Wolfram Mathematica original \texttt{VerifyBaseSet} does not include safeguards (ii) and (iii).
 
 \paragraph{Flaky witnesses and branch-cut disagreements.}
 An additional safeguard, implemented only in the Rust version (enabled by
@@ -75,7 +73,7 @@ The remedy is branch-aware verification, enabled in
 branch rather than at a single probe point, eliminating the impostors
 described above. The cost is roughly a 50$\times$ slowdown.
 
-We adopt branch-aware search in Table~6. Since the goal of
+We adopt branch-aware in search shown in Table~6 of main article. Since the goal of
 the procedure is \emph{discovery}, not proof, we accept witnesses that
 are valid on the principal branch on a real interval, even when they
 disagree with the textbook formula off that interval. The accepted witness for $\arcosh{x}$ in
