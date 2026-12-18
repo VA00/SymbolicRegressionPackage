@@ -10,7 +10,7 @@ An EML term is written in Reverse Polish Notation (RPN) over leaves `1`, `x`, `y
 - [Tables_11_12.md](Tables_11_12.md) gives the finite exclusions, exact checks of surviving terms and constructions for the full domains. [bounds.tsv](bounds.tsv) records the current bounds alongside the earlier numerical search results.
 - `verify_tables_10_12.py` tests the RPN expressions at 128 and 256 decimal digits, checks real and Lean templates and prints the table rows with `--latex`. It reads the same `bounds.tsv` as `check_bounds.py`, which also reconstructs the extended-real power via `power.py` and can compare the terms with Lean output and the manuscript.
 - `certify.py` enumerates short trees using directed MPFR rounding. `TableChecks.lean` checks the main replacement formulas and the obstruction for the short complex reciprocal and exponential candidates.
-- `sem4.py` - High-precision `mpmath` evaluator for the four semantics `R`, `Rinf`, `C`, and `Cinf` (Table A.1).
+- `sem4.py` - High-precision `mpmath` evaluator for the four semantics `R`, `Rinf`, `C`, and `Cinf`.
 - `verify_rpn.py` - Independent dual-precision CLI checker (150 and 600 digits) with node tracing (`--trace`) and operand-absorption detection for impostor terms.
 - `build_real.py` - Hand construction and grid test for the 10 strict-real natural-domain function expressions (`K = 77` to `1599`) in Table 11.
 - `eml_mitm.cpp`, `mitm.inc`, `f32kern.h`, `f32gpu.cu` implement the numerical search for Table 10 and candidate generation for Tables 11 and 12 (CPU and optional CUDA).
