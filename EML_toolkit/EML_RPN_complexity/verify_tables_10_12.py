@@ -4,12 +4,13 @@
 Checks performed:
   1. Valid RPN syntax and exact length K for every explicit term.
   2. High-precision numerical evaluation via sem4.py (128 and 256 digits) in the declared
-     semantics (R, Rinf, C, Cinf) across the full domain test grid (up to 59 points per row).
+     semantics (R, Rinf, C, Cinf) across the full domain test grid.
   3. Exact agreement of hand-built strict-real terms with build_real.py.
   4. Exact agreement of compiler terms ('c') with ../EML_compiler/eml_compiler_v4.py.
   5. Exact agreement of Lean-derived terms ('L', plus the two large Theorem 1 trees
      K = 556,645 and K = 1,396,101) with ../EML_lean_proofs/.
-  6. Consistency with all search lower bounds K_min reported in Tables 10-12.
+  6. Consistency with bounds.tsv, including the expanded extended-real power.
+     Run certify.py separately for the interval exclusions in Tables 11 and 12.
 
 Usage:
   python verify_tables_10_12.py            # run all checks
@@ -28,8 +29,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sem4
 import build_real
+import check_bounds
 
-sem4.AMAX = mpf(10) ** 7
+# At x = exp(e) the real square template exponentiates exp(x) * (exp(x) - 2*x).
+sem4.AMAX = mpf(10) ** 14
 
 # ---- target values (principal branches)
 TV = {
@@ -104,7 +107,11 @@ def domain_points(kind, domain):
         return [(None, None)]
     is_cplx = ('z' in domain) or ('w' in domain)
     if kind == 'unary':
-        pool = dedup([num(t) for t in (UPOOL_C if is_cplx else UPOOL_R)])
+        # Construct transcendental inputs at the current working precision.
+        pool = [num(t) for t in (UPOOL_C if is_cplx else UPOOL_R)]
+        pool += [mpc(+e), mpc(-e), mpc(1 / e), mpc(exp(e))]
+        if is_cplx:
+            pool += [mpc(e, 2*pi), mpc(e, -2*pi), mpc(0, 8), mpc(0, -8)]
         preds = {
             'x in R': lambda z: z.imag == 0,
             'x > 0': lambda z: z.imag == 0 and z.real > 0,
@@ -114,7 +121,12 @@ def domain_points(kind, domain):
             'z != 0': lambda z: z != 0,
         }
         return [(z, None) for z in pool if preds[domain](z)]
-    pool = dedup([(num(a), num(b)) for a, b in (BPOOL_C if is_cplx else BPOOL_R)])
+    pool = [(num(a), num(b)) for a, b in (BPOOL_C if is_cplx else BPOOL_R)]
+    pool += [(mpc(a), mpc(b)) for a, b in [(2, 1), (2, +e), (+e, 2), (2, 2),
+                                           (2, -2), (3, 1), (0, 1), (0, 2), (0, -2)]]
+    if is_cplx:
+        pool += [(mpc(0, a), mpc(0, b)) for a, b in [(8, 8), (-8, -8), (8, -8)]]
+    pool = dedup(pool)
     preds = {
         'x,y in R': lambda x, y: x.imag == 0 and y.imag == 0,
         'y != 0': lambda x, y: x.imag == 0 and y.imag == 0 and y != 0,
@@ -232,57 +244,12 @@ T10_HIDDEN = {'e-1', '1/e', '-3', '-2/3', '4', '3/2', '-1/3', '5', '3/4', '1/4',
 NO_REAL_SCHANUEL = {'pi', '-pi', 'pi/2', 'pi^2', '1/pi', 'e^pi', 'ln(pi)', 'sqrt(pi)'}
 OPEN_CONST = {'sqrt3', 'phi', 'pi', '-pi', 'pi/2', 'pi^2', '1/pi', 'e^pi', 'ln(pi)', 'sqrt(pi)', '1+i', '2i'}
 
-T11_LOWER = {
-    ('x', 'x in R'):                 {'R': (-1, ''), 'Rinf': (-1, ''), 'C': (-1, ''), 'Cinf': (-1, '')},
-    ('id(x)', 'x in R'):             {'R': (7, ''), 'Rinf': (7, ''), 'C': (7, ''), 'Cinf': (7, '')},
-    ('exp(x)', 'x in R'):            {'R': (1, ''), 'Rinf': (1, ''), 'C': (1, ''), 'Cinf': (1, '')},
-    ('ln(x)', 'x > 0'):              {'R': (5, ''), 'Rinf': (5, ''), 'C': (5, ''), 'Cinf': (5, '')},
-    ('x-1', 'x in R'):               {'R': (17, ''), 'Rinf': (17, ''), 'C': (9, ''), 'Cinf': (9, '')},
-    ('1-x', 'x in R'):               {'R': (9, ''), 'Rinf': (9, ''), 'C': (9, ''), 'Cinf': (9, '')},
-    ('-x', 'x in R'):                {'R': (15, ''), 'Rinf': (13, ''), 'C': (15, ''), 'Cinf': (11, 'star')},
-    ('1/x', 'x != 0'):               {'R': (57, ''), 'Rinf': (57, ''), 'C': (15, ''), 'Cinf': (11, 'star')},
-    ('x^2', 'x in R'):               {'R': (57, ''), 'Rinf': (57, ''), 'C': (15, ''), 'Cinf': (11, 'star')},
-    ('2x', 'x in R'):                {'R': (17, ''), 'Rinf': (17, ''), 'C': (17, ''), 'Cinf': (11, 'star')},
-    ('x+1', 'x in R'):               {'R': (17, ''), 'Rinf': (17, ''), 'C': (17, ''), 'Cinf': (11, 'star')},
-    ('exp(-x)', 'x in R'):           {'R': (17, ''), 'Rinf': (15, ''), 'C': (17, ''), 'Cinf': (11, 'star')},
-    ('x/2', 'x in R'):               {'R': (57, ''), 'Rinf': (57, ''), 'C': (29, 'ddag'), 'Cinf': (11, 'star')},
-    ('sqrt(x)', 'x > 0'):            {'R': (47, ''), 'Rinf': (47, ''), 'C': (35, 'ddag'), 'Cinf': (11, 'star')},
-    ('sqrt(x)', 'x >= 0'):           {'R': None, 'Rinf': (47, ''), 'C': (35, 'ddag'), 'Cinf': (11, 'star')},
-    ('x-y', 'x,y in R'):             {'R': (17, ''), 'Rinf': (17, ''), 'C': (9, ''), 'Cinf': (9, '')},
-    ('x*y', 'x,y in R'):             {'R': (49, ''), 'Rinf': (49, ''), 'C': (15, ''), 'Cinf': (11, 'star')},
-    ('x/y', 'y != 0'):               {'R': (49, ''), 'Rinf': (49, ''), 'C': (15, ''), 'Cinf': (11, 'star')},
-    ('x+y', 'x,y in R'):             {'R': (17, ''), 'Rinf': (17, ''), 'C': (17, ''), 'Cinf': (11, 'star')},
-    ('x^y', 'x > 0'):                {'R': (43, ''), 'Rinf': (43, ''), 'C': (23, 'ddag'), 'Cinf': (11, 'star')},
-    ('x^y', 'x > 0 or x = 0 < y'):   {'R': None, 'Rinf': (43, ''), 'C': (23, 'ddag'), 'Cinf': (11, 'star')},
-    ('log_x(y)', 'x > 0, x != 1, y > 0'): {'R': (35, ''), 'Rinf': (35, ''), 'C': (27, 'ddag'), 'Cinf': (11, 'star')},
-    ('(x+y)/2', 'x,y in R'):         {'R': (49, ''), 'Rinf': (49, ''), 'C': (33, 'ddag'), 'Cinf': (11, 'star')},
-    ('x^2+y^2', 'x,y in R'):         {'R': (49, ''), 'Rinf': (49, ''), 'C': (33, 'ddag'), 'Cinf': (11, 'star')},
-}
-
-T12_LOWER = {
-    ('x', 'z in C'):                 {'C': (-1, ''), 'Cinf': (-1, '')},
-    ('id(x)', 'z in C'):             {'C': None, 'Cinf': (7, '')},
-    ('exp(x)', 'z in C'):            {'C': (1, ''), 'Cinf': (1, '')},
-    ('ln(x)', 'z != 0'):             {'C': (17, ''), 'Cinf': (17, '')},
-    ('x-1', 'z in C'):               {'C': None, 'Cinf': (9, '')},
-    ('1-x', 'z in C'):               {'C': None, 'Cinf': (9, 'star')},
-    ('-x', 'z in C'):                {'C': None, 'Cinf': (11, 'star')},
-    ('1/x', 'z != 0'):               {'C': (15, ''), 'Cinf': (11, 'star')},
-    ('x^2', 'z in C'):               {'C': None, 'Cinf': (11, 'star')},
-    ('2x', 'z in C'):                {'C': None, 'Cinf': (11, 'star')},
-    ('x+1', 'z in C'):               {'C': None, 'Cinf': (11, 'star')},
-    ('exp(-x)', 'z in C'):           {'C': (17, ''), 'Cinf': (11, 'star')},
-    ('x/2', 'z in C'):               {'C': None, 'Cinf': (11, 'star')},
-    ('sqrt(x)', 'z in C'):           {'C': None, 'Cinf': (11, 'star')},
-    ('x-y', 'z,w in C'):             {'C': None, 'Cinf': (9, 'star')},
-    ('x*y', 'z,w in C'):             {'C': None, 'Cinf': (11, 'star')},
-    ('x/y', 'w != 0'):               {'C': None, 'Cinf': (11, 'star')},
-    ('x+y', 'z,w in C'):             {'C': None, 'Cinf': (11, 'star')},
-    ('x^y', 'z != 0 or Re w > 0'):   {'C': None, 'Cinf': (11, 'star')},
-    ('log_x(y)', 'z != 0,1; w != 0'): {'C': (27, 'ddag'), 'Cinf': (11, 'star')},
-    ('(x+y)/2', 'z,w in C'):         {'C': None, 'Cinf': (11, 'star')},
-    ('x^2+y^2', 'z,w in C'):         {'C': None, 'Cinf': (11, 'star')},
-}
+def function_lower(bounds, table, name, domain, sem):
+    cell = bounds.get((table, name, domain, sem))
+    if cell is None:  # Impossible on the stated domain
+        return None
+    limit = cell['excluded_through']
+    return (-1 if limit == '-' else int(limit), '')
 
 
 def t10_lower(name, sem, K):
@@ -310,7 +277,7 @@ MARK_TEX = {'': '', 'dag': r'$^{\dagger}$', 'ddag': r'$^{\ddagger}$', 'star': r'
 
 def fmt_int(k):
     s = str(k)
-    if k >= 10000:
+    if k >= 1000:
         parts = []
         while s:
             parts.append(s[-3:])
@@ -335,11 +302,11 @@ def fmt_cell(lo, up, schanuel=False, open_cell=False, single_bar=True):
         if up[0] >= 10000:
             hi_s = r'$%s^{\mathrm{%s}}$' % (fmt_int(up[0]), up[1])
         else:
-            hi_s = r'%d$^{\mathrm{%s}}$' % (up[0], up[1])
+            hi_s = r'%s$^{\mathrm{%s}}$' % (fmt_int(up[0]), up[1])
     return '%s & %s' % (lo_s, hi_s)
 
 
-def print_latex(entries):
+def print_latex(entries, bounds):
     t10_tex = {
         '1': '$1$', 'e': '$e$', 'e-1': '$e-1$', '0': '$0$', '-1': '$-1$', '2': '$2$', '1/e': '$1/e$',
         'ln2': r'$\ln 2$', '-2': '$-2$', '3': '$3$', '1/2': '$1/2$', '-1/2': '$-1/2$', '-3': '$-3$',
@@ -401,7 +368,7 @@ def print_latex(entries):
         kind = 'binary' if 'y' in name else 'unary'
         cs = []
         for idx, sem in enumerate(('R', 'Rinf', 'C', 'Cinf')):
-            lo = T11_LOWER[(name, dom)][sem]
+            lo = function_lower(bounds, 'table11', name, dom, sem)
             up = entries.get((kind, name, dom, sem))
             is_open = (lo is not None and up is None)
             cs.append(fmt_cell(lo, up, open_cell=is_open, single_bar=(idx < 3)))
@@ -436,7 +403,7 @@ def print_latex(entries):
         kind = 'binary' if 'y' in name else 'unary'
         cs = []
         for idx, sem in enumerate(('C', 'Cinf')):
-            lo = T12_LOWER[(name, dom)][sem]
+            lo = function_lower(bounds, 'table12', name, dom, sem)
             up = entries.get((kind, name, dom, sem))
             is_open = (lo is not None and up is None)
             cs.append(fmt_cell(lo, up, open_cell=is_open, single_bar=(idx < 1)))
@@ -454,8 +421,10 @@ def main():
     rows = list(csv.DictReader(open(tsv_path, encoding='utf-8'), delimiter='\t'))
     print('Loaded %d finite cells from tables_10_12_terms.tsv' % len(rows))
 
+    bounds = check_bounds.validate(rows)
     real_terms = build_real.build()
-    emlc = load_compiler()
+    compiler_rows = sum(r['source'] == 'c' for r in rows)
+    emlc = load_compiler() if compiler_rows else None
     lean_info = load_lean_witnesses()
 
     entries = {}
@@ -474,10 +443,8 @@ def main():
         # Lower-bound consistency check
         if tbl in ('table10', 'table10_extra'):
             lo = t10_lower(name, sem, K)
-        elif tbl == 'table11':
-            lo = T11_LOWER[(name, dom)][sem]
         else:
-            lo = T12_LOWER[(name, dom)][sem]
+            lo = function_lower(bounds, tbl, name, dom, sem)
         if lo is None or K <= lo[0]:
             failures.append(('LOWER_BOUND', tbl, name, dom, sem, K, lo))
 
@@ -504,9 +471,14 @@ def main():
             got = sem4.value(code, sem, dps=dps_list[0])
             ok = (got is not None and isinf(got.real) and got.real == want)
         else:
-            pts = domain_points(kind, dom)
             tgt = (lambda xx, yy: tval(name)) if kind == 'const' else FV[name]
-            ok = all(sem4.agrees(code, tgt, sem, x, y, dps_list=dps_list) for x, y in pts)
+            ok = True
+            for dps in dps_list:
+                with mp.workdps(dps):
+                    for x, y in domain_points(kind, dom):
+                        if not sem4.agrees(code, tgt, sem, x, y, dps_list=(dps,)):
+                            print('Mismatch at', name, sem, mp.nstr(x, 12), mp.nstr(y, 12), dps, 'digits')
+                            ok = False
         if not ok:
             failures.append(('NUMERICAL', tbl, name, dom, sem, K))
         else:
@@ -536,7 +508,9 @@ def main():
                 lean_1a_checked += 1
 
     print('Numerical checks (sem4, dps=%s): %d explicit RPN terms passed' % (dps_list, num_checked))
-    print('Cross-checks: build_real=%d/10, compiler=%d/5, Lean Thm1a RPN=%d/6, Lean Thm1 large trees=%d/2' % (
+    if comp_checked != compiler_rows:
+        failures.append(('COMPILER_CHECKS', comp_checked, compiler_rows))
+    print('Cross-checks: build_real=%d, compiler=%d, Lean Thm1a RPN=%d, Lean Thm1 large trees=%d' % (
         real_checked, comp_checked, lean_1a_checked, lean_ref_checked))
     print('Failures: %d' % len(failures))
     for f in failures:
@@ -544,7 +518,7 @@ def main():
 
     if args.latex:
         print()
-        print_latex(entries)
+        print_latex(entries, bounds)
 
     if failures:
         raise SystemExit(1)

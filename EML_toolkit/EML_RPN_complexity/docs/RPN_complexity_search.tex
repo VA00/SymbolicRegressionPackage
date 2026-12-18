@@ -4,7 +4,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Details of numerical exhaustive search for lower limit of RPN complexity K in EML form},pdfauthor={Andrzej Odrzywolek}}
+\hypersetup{pdftitle={Searches and bounds for RPN complexity K in EML form},pdfauthor={Andrzej Odrzywolek}}
 
 \DeclareMathOperator{\eml}{eml}
 \DeclareMathOperator{\EML}{EML}
@@ -13,7 +13,7 @@
 \newcommand{\Cstar}{\mathbb{C}^{*}}
 \setlength{\emergencystretch}{1.5em}
 
-\title{Details of numerical exhaustive search for lower limit of RPN complexity $K$ in EML form}
+\title{Searches and bounds for RPN complexity $K$ in EML form}
 \author{Andrzej Odrzywo{\l}ek}
 \date{Documentation for ``The Exp-Log Functions from a Single Binary Operator''}
 
@@ -34,14 +34,13 @@ semantics can differ for one and the same number: $1/2$ needs $K=35$
 over $\mathbb{R}$, $31$ over $\mathbb{C}$ and $29$ over
 $\overline{\mathbb{R}}$.
 
-Over $\mathbb{C}_{\infty_{\pm}}$ a lower limit follows from
+For constants over $\mathbb{C}_{\infty_{\pm}}$ a lower limit follows from
 Table~A.1. A term that never
 takes an infinite value is a term over $\mathbb{C}$. Otherwise, since a
 finite value comes from an infinite operand only as
 $\overline{\EML}(\infty_{-},w)=-\Log(w)$ with $w\in\Cstar$, the term contains such
 a node. An infinite value needs a subterm with the value $0$, and $0$
-needs $K=7$ (no shorter term vanishes, also not at the points at which
-functions are tested below); so $\infty_{+}=\overline{\EML}(z,0)$ needs $K\ge9$,
+needs $K=7$. Thus $\infty_{+}=\overline{\EML}(z,0)$ needs $K\ge9$,
 $\infty_{-}=\overline{\EML}(z,\infty_{\pm})$ needs $K\ge11$, and the node
 $\overline{\EML}(\infty_{-},w)$ needs $K\ge13$. Hence the least $K$ over
 $\mathbb{C}_{\infty_{\pm}}$ is at least the smaller of $13$ and the
@@ -63,14 +62,35 @@ $23$ over $\mathbb{C}$, and $-1$, $-2$, $1/2$, $-1/2$, $1/3$,
 $i\pi$, $-i\pi/2$ and $-i$ have shorter terms
 than over $\mathbb{C}$ (Table~10).
 
+\paragraph{Certified bounds for functions.}
+In Tables~11 and~12, a single number is a minimum. An interval
+$K_{\min}<K\le K_{\max}$ records the length excluded by enumeration
+and the length of an explicit term on the stated domain.
+The file \texttt{bounds.tsv} records these bounds alongside the earlier
+numerical results. The only open existence question is $\log_z w$
+over $\mathbb{C}$.
+
+The program \texttt{certify.py} enumerates all ordered binary tree shapes
+by splitting the leaves between the two children in every possible way.
+It checks the Catalan counts and evaluates the trees by interval arithmetic
+with directed rounding. At $x=y=1$ the leaf labels coincide.
+For addition, all $2\,056$ shapes through $K=17$ exclude the value $2$,
+even allowing both infinities. Appendix~B gives $K=19$, hence the minimum.
+For other functions we test the remaining labellings at additional
+points in the domain. Inconclusive intervals retain the candidate.
+The file \texttt{Tables\_11\_12.md} gives exact arguments for the short
+lists that remain, including the complex reciprocal and exponential
+cases checked in \texttt{TableChecks.lean}.
+
+\paragraph{Numerical search for candidates.}
 For a function, the search counts a term if it is defined and equal to
 the function at two fixed real points. Over $\mathbb{C}$ they are
 positive ($x=0.5772\ldots$ and $2.6854\ldots$; $y=1.2824\ldots$ and
 $0.9159\ldots$). The two values of
 $x$ lie on the two sides of $1$, so a term over $\mathbb{R}$ or
 $\overline{\mathbb{R}}$ has to cope with both signs of $\ln x$; this is
-why $x^{y}$ needs at least $K=29$ there even at these points, and
-$K=25$ over $\mathbb{C}$.
+why the first numerical matches for $x^{y}$ at these points have
+$K=29$ there and $K=25$ over $\mathbb{C}$.
 Such a term is in general correct on a part of the domain only. The term
 of $\ln x$ with $K=7$ gives $\ln|x|-i\pi$ for $x<0$; the term of
 $\sqrt{x}$ with $K=37$ equals $\sqrt{x}$ for every $x>0$ except $x=1$,
@@ -94,19 +114,13 @@ $-1.2824\ldots$ for a function of all real arguments, and for $x^{y}$
 the positive values of $x$ with $y=1.2824\ldots$ and $-0.9159\ldots$;
 for $\ln x$, $\sqrt{x}$ and $\log_{x}y$ the positive points remain. With
 them the search finds $-x=\eml(\ln(e^{x}-x),e^{e^{x}})$, again with
-$K=17$ and defined for every real $x$, since $e^{x}-x\ge1$, and it
-excludes a term of $x^{y}$ with $K\le43$. Over $\mathbb{R}$ and
-$\overline{\mathbb{R}}$, $K_{\min}$ comes from these points and holds on
-the natural real domain; over $\mathbb{C}$ it comes
-from the two positive points, so it holds in every row of a function. $K_{\max}$ is the length of the
-shortest term that equals the function at all test points of its row
-(positive and negative, zero where it belongs to the domain, complex
-points, also with $|\im z|>\pi$, and points of the negative
-real axis; up to 59 points), evaluated
-in the semantics of its column with 128 and 256 digits. This is a
-numerical check, not a proof. The witnesses of
-Theorems~1 and~1a, which are
-correct on the whole domain, are much longer.
+$K=17$ and defined for every real $x$, since $e^{x}-x\ge1$.
+For $x^{y}$ the numerical search found no match through $K=43$.
+The verifier \texttt{verify\_tables\_10\_12.py} tests the explicit RPN
+terms at 128 and 256 decimal digits. The grid includes $e$ and $e^e$,
+the pairs $(2,1)$, $(2,e)$ and $(3,1)$, and $z=w=8i$ where applicable.
+These tests detect domain errors such as $\Log 0$ in a candidate for
+$1/z$ at $z=e^e$.
 
 \paragraph{Method.}
 The values of all terms with $n$ leaves are generated from the values
@@ -136,13 +150,9 @@ values, is evaluated again from the leaves with 2304~bits (for an
 exception see \emph{Duplicates} below). Two terms
 are taken to have the same value if they agree to these 2304 bits
 (about 690 decimal digits), and a quantity that vanishes to this
-precision is taken to be zero. A ``least $K$'' of
-Tables~10--12 is therefore the result of an exhaustive
-numerical search, not a proof of minimality. That every term behind an
-entry has the value claimed was checked separately, with several
-hundred digits in its own semantics; the terms of the constants over
-$\mathbb{C}$ were in addition simplified exactly, node by node, with
-Mathematica.
+precision is taken to be zero. Table~10 reports the results under the
+following restrictions. The constant terms over $\mathbb{C}$ were also
+simplified exactly, node by node, with Mathematica.
 
 \paragraph{Limits of a numerical search.}
 Four restrictions qualify the word exhaustive.
@@ -169,7 +179,7 @@ operation works below the resolution $2^{-94}$: no operand is smaller
 than the other by more than this factor, no difference cancels to less
 than this fraction of its operands, and no exponential is taken of a
 number that small. We call such terms \emph{clean}; entries that rest
-on this restriction are marked in the tables. The clean terms are
+on this restriction are marked in Table~10. The clean terms are
 covered up to $K=65$ over $\mathbb{C}$ and $K=61$ over
 $\mathbb{C}_{\infty_{\pm}}$. For functions over
 $\mathbb{C}$ the search above the table is restricted further, to one
@@ -200,10 +210,11 @@ that are identities in no exact semantics. For $x/2$ over $\mathbb{R}$
 such a search reports a term with $K=31$; it is again a shadow of the
 term that equals $x/2$ over $\overline{\mathbb{R}}$ at the two positive
 points ($K=29$) and differs from $x/2$ by
-$7\times10^{-23}$ at the point where it is tested, while the least $K$
-over $\mathbb{R}$ at these points is $35$. On the whole real line $x/2$ needs $K>57$ over
-$\mathbb{R}$ and $\overline{\mathbb{R}}$
-(Table~11).
+$7\times10^{-23}$ at the point where it is tested, while the first numerical match over $\mathbb{R}$ at these points
+has $K=35$. For $x/2$ on the whole real line the earlier real searches
+found no match through $K=57$. Table~11 gives the certified bounds
+$17<K\le77$ in both real semantics and $17<K\le29$ with complex
+values and both infinities.
 
 \paragraph{Upper limits by construction.}
 Where the search has not reached a number, an explicit term gives an
@@ -230,15 +241,15 @@ $\mathbb{C}_{\infty_{\pm}}$ only: the compiler writes $-z$ as
 $\overline{\EML}(\Log(0),e^{z})$, with $\Log(0)=\infty_{-}$. Even there its terms
 are not always the principal values: its term of $\sqrt{z}$ ($K=139$)
 gives $-i\sqrt{2}$ at $z=-2$, and its term of $z^{2}$ gives $\infty_{+}$
-at $z=0$. A compiler term is therefore an upper limit only in the rows
-where it passes the test above (mark~c); over $\mathbb{R}$ and
-$\overline{\mathbb{R}}$ a compiler for the real semantics, which would
-give upper limits in every row, does not exist yet. The upper limits
-marked h in these two columns of Table~11 were
-built by hand from $g=e^{x}-x\ge1$ and $\ln g$, as the terms of
-Appendix~B, so that every logarithm is taken of a
-positive number on the whole domain of the row; for example
-$x/2=e^{x-\ln 2}-e^{\ln g-\ln 2}$, with $K=77$.
+at $z=0$. The term for $(z+w)/2$ in Table~12 uses a rotation by
+$-i\pi$ to handle the branch cut. Its expanded length is $179$
+and \texttt{TableChecks.lean} checks it on the whole complex plane.
+For real arguments let $g=e^x-x\ge1$. The strict real term for
+$x/2=e^{x-\ln 2}-e^{\ln g-\ln 2}$ has $K=77$.
+For the extended real power, put $r=\max(x,y)>0$ on the domain
+$x>0$ or $x=0<y$. The construction $x^r r^{y-r}$ uses the
+positive power of Appendix~C and also gives zero at $x=0$.
+The script \texttt{power.py} expands the term to $85\,903$ symbols.
 
 Two regularities of the results are worth recording. The integers $2$ to
 $5$ (Table~10 lists $2$ and $3$) form one family with $K=10n-1$: starting from $e-1=\EML(1,e)$, one

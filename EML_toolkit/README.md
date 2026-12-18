@@ -5,7 +5,7 @@ The reproducibility materials are in `EML_toolkit/`:
 - `EML_compiler/` (compiler + numeric backends)
 - `EML_figures/` (figure generators)
 - `EML_tree_training/` (PyTorch + Mathematica training artifacts)
-- `EML_RPN_complexity/` (search tools for the shortest EML expressions; the CUDA recognizer tools are in `CUDA_recognizer/`)
+- [EML_RPN_complexity/](EML_RPN_complexity/) contains the expressions for Tables 10–12, search tools and [checks for Tables 11 and 12](EML_RPN_complexity/Tables_11_12.md).
 - `docs/` (printable software and reproducibility overview: [Software_and_reproducibility.pdf](docs/Software_and_reproducibility.pdf))
 
 For the PyTorch EML tree training sweep (Section 5.4 of the article):

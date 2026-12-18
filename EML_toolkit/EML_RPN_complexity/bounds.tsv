@@ -1,0 +1,123 @@
+table	name	domain	sem	previous_lower	previous_K	result	excluded_through	K_max
+table11	x	x in R	R	single	1	minimum	-	1
+table11	x	x in R	Rinf	single	1	minimum	-	1
+table11	x	x in R	C	single	1	minimum	-	1
+table11	x	x in R	Cinf	single	1	minimum	-	1
+table11	id(x)	x in R	R	single	9	minimum	7	9
+table11	id(x)	x in R	Rinf	single	9	minimum	7	9
+table11	id(x)	x in R	C	single	9	minimum	7	9
+table11	id(x)	x in R	Cinf	single	9	minimum	7	9
+table11	exp(x)	x in R	R	single	3	minimum	1	3
+table11	exp(x)	x in R	Rinf	single	3	minimum	1	3
+table11	exp(x)	x in R	C	single	3	minimum	1	3
+table11	exp(x)	x in R	Cinf	single	3	minimum	1	3
+table11	ln(x)	x > 0	R	single	7	minimum	5	7
+table11	ln(x)	x > 0	Rinf	single	7	minimum	5	7
+table11	ln(x)	x > 0	C	single	7	minimum	5	7
+table11	ln(x)	x > 0	Cinf	single	7	minimum	5	7
+table11	x-1	x in R	R	single	19	minimum	17	19
+table11	x-1	x in R	Rinf	single	19	minimum	17	19
+table11	x-1	x in R	C	9	19	minimum	17	19
+table11	x-1	x in R	Cinf	single	11	minimum	9	11
+table11	1-x	x in R	R	single	11	minimum	9	11
+table11	1-x	x in R	Rinf	single	11	minimum	9	11
+table11	1-x	x in R	C	single	11	minimum	9	11
+table11	1-x	x in R	Cinf	single	11	minimum	9	11
+table11	-x	x in R	R	single	17	minimum	15	17
+table11	-x	x in R	Rinf	single	15	minimum	13	15
+table11	-x	x in R	C	single	17	minimum	15	17
+table11	-x	x in R	Cinf	11*	15	minimum	13	15
+table11	1/x	x != 0	R	57	273	bounds	17	273
+table11	1/x	x != 0	Rinf	57	273	bounds	17	273
+table11	1/x	x != 0	C	single	17	minimum	15	17
+table11	1/x	x != 0	Cinf	11*	15	minimum	13	15
+table11	x^2	x in R	R	57	79	bounds	17	79
+table11	x^2	x in R	Rinf	57	79	bounds	17	79
+table11	x^2	x in R	C	15	79	bounds	17	79
+table11	x^2	x in R	Cinf	11*	17	minimum	15	17
+table11	2x	x in R	R	single	19	minimum	17	19
+table11	2x	x in R	Rinf	single	19	minimum	17	19
+table11	2x	x in R	C	single	19	minimum	17	19
+table11	2x	x in R	Cinf	11*	19	minimum	17	19
+table11	x+1	x in R	R	single	19	minimum	17	19
+table11	x+1	x in R	Rinf	single	19	minimum	17	19
+table11	x+1	x in R	C	single	19	minimum	17	19
+table11	x+1	x in R	Cinf	11*	19	minimum	17	19
+table11	exp(-x)	x in R	R	single	19	minimum	17	19
+table11	exp(-x)	x in R	Rinf	single	17	minimum	15	17
+table11	exp(-x)	x in R	C	single	19	minimum	17	19
+table11	exp(-x)	x in R	Cinf	11*	17	minimum	15	17
+table11	x/2	x in R	R	57	77	bounds	17	77
+table11	x/2	x in R	Rinf	57	77	bounds	17	77
+table11	x/2	x in R	C	29dd	77	bounds	17	77
+table11	x/2	x in R	Cinf	11*	29	bounds	17	29
+table11	sqrt(x)	x > 0	R	47	97	bounds	17	97
+table11	sqrt(x)	x > 0	Rinf	47	97	bounds	17	97
+table11	sqrt(x)	x > 0	C	35dd	97	bounds	17	97
+table11	sqrt(x)	x > 0	Cinf	11*	97	bounds	17	97
+table11	sqrt(x)	x >= 0	Rinf	47	97	bounds	17	97
+table11	sqrt(x)	x >= 0	C	35dd	556645	bounds	17	556645
+table11	sqrt(x)	x >= 0	Cinf	11*	97	bounds	17	97
+table11	x-y	x,y in R	R	single	19	minimum	17	19
+table11	x-y	x,y in R	Rinf	single	19	minimum	17	19
+table11	x-y	x,y in R	C	9	19	minimum	17	19
+table11	x-y	x,y in R	Cinf	single	11	minimum	9	11
+table11	x*y	x,y in R	R	49	143	bounds	17	143
+table11	x*y	x,y in R	Rinf	49	143	bounds	17	143
+table11	x*y	x,y in R	C	15	143	bounds	17	143
+table11	x*y	x,y in R	Cinf	11*	17	minimum	15	17
+table11	x/y	y != 0	R	49	867	bounds	17	867
+table11	x/y	y != 0	Rinf	49	867	bounds	17	867
+table11	x/y	y != 0	C	15	867	bounds	17	41
+table11	x/y	y != 0	Cinf	11*	17	minimum	15	17
+table11	x+y	x,y in R	R	single	19	minimum	17	19
+table11	x+y	x,y in R	Rinf	single	19	minimum	17	19
+table11	x+y	x,y in R	C	single	19	minimum	17	19
+table11	x+y	x,y in R	Cinf	11*	19	minimum	17	19
+table11	x^y	x > 0	R	43	193	bounds	17	193
+table11	x^y	x > 0	Rinf	43	193	bounds	17	193
+table11	x^y	x > 0	C	23dd	193	bounds	17	193
+table11	x^y	x > 0	Cinf	11*	25	bounds	17	25
+table11	x^y	x > 0 or x = 0 < y	Rinf	43	open	bounds	17	85903
+table11	x^y	x > 0 or x = 0 < y	C	23dd	1396101	bounds	17	1396101
+table11	x^y	x > 0 or x = 0 < y	Cinf	11*	65	bounds	17	65
+table11	log_x(y)	x > 0, x != 1, y > 0	R	35	1599	bounds	15	1599
+table11	log_x(y)	x > 0, x != 1, y > 0	Rinf	35	1599	bounds	15	1599
+table11	log_x(y)	x > 0, x != 1, y > 0	C	single	29	bounds	15	43
+table11	log_x(y)	x > 0, x != 1, y > 0	Cinf	11*	29	bounds	15	29
+table11	(x+y)/2	x,y in R	R	49	131	bounds	17	131
+table11	(x+y)/2	x,y in R	Rinf	49	131	bounds	17	131
+table11	(x+y)/2	x,y in R	C	33dd	131	bounds	17	131
+table11	(x+y)/2	x,y in R	Cinf	11*	53	bounds	17	53
+table11	x^2+y^2	x,y in R	R	49	187	bounds	17	187
+table11	x^2+y^2	x,y in R	Rinf	49	187	bounds	17	187
+table11	x^2+y^2	x,y in R	C	33dd	187	bounds	17	187
+table11	x^2+y^2	x,y in R	Cinf	11*	51	bounds	17	51
+table12	x	z in C	C	single	1	minimum	-	1
+table12	x	z in C	Cinf	single	1	minimum	-	1
+table12	id(x)	z in C	Cinf	single	9	minimum	7	9
+table12	exp(x)	z in C	C	single	3	minimum	1	3
+table12	exp(x)	z in C	Cinf	single	3	minimum	1	3
+table12	ln(x)	z != 0	C	17	139	bounds	17	139
+table12	ln(x)	z != 0	Cinf	17	63	bounds	17	43
+table12	x-1	z in C	Cinf	single	11	minimum	9	11
+table12	1-x	z in C	Cinf	9*	83	bounds	17	55
+table12	-x	z in C	Cinf	11*	57	bounds	17	31
+table12	1/x	z != 0	C	single	17	bounds	17	41
+table12	1/x	z != 0	Cinf	11*	15	minimum	13	15
+table12	x^2	z in C	Cinf	11*	17	minimum	15	17
+table12	2x	z in C	Cinf	11*	67	bounds	17	35
+table12	x+1	z in C	Cinf	11*	27	bounds	17	25
+table12	exp(-x)	z in C	C	single	19	bounds	19	43
+table12	exp(-x)	z in C	Cinf	11*	17	minimum	15	17
+table12	x/2	z in C	Cinf	11*	35	bounds	17	35
+table12	sqrt(x)	z in C	Cinf	11*	97	bounds	17	97
+table12	x-y	z,w in C	Cinf	9*	741	bounds	17	139
+table12	x*y	z,w in C	Cinf	11*	17	minimum	15	17
+table12	x/y	w != 0	Cinf	11*	17	minimum	15	17
+table12	x+y	z,w in C	Cinf	11*	981	bounds	17	199
+table12	x^y	z != 0 or Re w > 0	Cinf	11*	65	bounds	17	65
+table12	log_x(y)	z != 0,1; w != 0	C	27dd	open	bounds	15	open
+table12	log_x(y)	z != 0,1; w != 0	Cinf	11*	235	bounds	15	41
+table12	(x+y)/2	z,w in C	Cinf	11*	287	bounds	17	179
+table12	x^2+y^2	z,w in C	Cinf	11*	1125	bounds	17	263
