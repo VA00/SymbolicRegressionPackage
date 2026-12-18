@@ -73,14 +73,31 @@ over $\mathbb{C}$.
 The program \texttt{certify.py} enumerates all ordered binary tree shapes
 by splitting the leaves between the two children in every possible way.
 It checks the Catalan counts and evaluates the trees by interval arithmetic
-with directed rounding. At $x=y=1$ the leaf labels coincide.
-For addition, all $2\,056$ shapes through $K=17$ exclude the value $2$,
-even allowing both infinities. Appendix~B gives $K=19$, hence the minimum.
-For other functions we test the remaining labellings at additional
-points in the domain. Inconclusive intervals retain the candidate.
+with directed rounding. Where necessary, we test the remaining
+labellings at additional points in the domain. Inconclusive intervals
+retain the candidate.
 The file \texttt{Tables\_11\_12.md} gives exact arguments for the short
 lists that remain, including the complex reciprocal and exponential
 cases checked in \texttt{TableChecks.lean}.
+
+\paragraph{Example. Addition on real inputs (Table~11).}
+The numerical search with \texttt{eml\_mitm.cpp} gives a candidate of
+length $19$. To exclude every shorter term, it suffices to check
+$K\le17$, since a tree with $n$ leaves has $K=2n-1$ symbols.
+At $x=y=1$ every leaf, whether labelled $1$, $x$ or $y$, has value $1$.
+Thus all $3^n$ labellings of a given shape give the same result,
+and any term for addition must give $2$ at this point.
+For $n\le9$ the number of ordered full binary tree shapes is
+\[
+  \sum_{n=1}^{9}\frac{1}{n}\binom{2n-2}{n-1}
+  =1+1+2+5+14+42+132+429+1\,430=2\,056.
+\]
+Using directed rounding, \texttt{certify.py} excludes $2$ for every
+shape even over $\mathbb{C}_{\infty_{\pm}}$, so the lower bound holds
+in all four semantics. Appendix~B gives the matching term
+\texttt{x11xx1EEE1EEy1EE1EE}. Since $e^x-x\ge1$, its logarithm is
+defined and the term evaluates to $e^x-[(e^x-x)-y]=x+y$ for all
+real $x,y$. Hence the minimum is $K=19$.
 
 \paragraph{Numerical search for candidates.}
 For a function, the search counts a term if it is defined and equal to
