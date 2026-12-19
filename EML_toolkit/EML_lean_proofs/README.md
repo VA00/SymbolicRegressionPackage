@@ -1,16 +1,16 @@
 ## EML_lean_proofs: Lean 4 proofs of Theorems 1, 1a, 1b and 1c
 
-A machine-checked proof of Theorem 1 of the paper: each of the 33 real
+A machine-checked proof of Theorem 1 of the EML JACM article: each of the 33 real
 primitives of Table 2 (5 constants, 20 unary functions, 8 binary operations)
-has one EML term, built from `eml` and `1`, that is defined and equal to the
+has one EML term, built from `eml` and `1`, and variables (values substituted at them), that is defined and equal to the
 primitive at every point of its natural real domain. The proof follows Lemmas 1-24
-of the paper, one Lean theorem per lemma.
+of the Section 2.3 and Table 3, one Lean theorem per lemma.
 
 The same for Theorem 1a of Appendix A: each of the 34 complex primitives of
 Table A.2 (6 constants, 20 unary functions, 8 binary operations) has one EML term
 that is defined and equal to the primitive at every point of its complex domain,
 branch cuts included, in the semantics of Appendix A (values in the complex
-numbers and the two infinities, Table A.1). The proof follows Lemmas A.1-A.11.
+numbers and the two directed infinities, Table A.1). The proof follows Lemmas A.1-A.11.
 
 Theorem 1b of Appendix B: when every node is evaluated in the real numbers
 (`exp u - ln v` with `v > 0`), 23 of the 33 primitives of Table 2 have one term
@@ -165,7 +165,7 @@ Two remarks on these files. The lemmas on the 23 terms of Table B.1 are proved
 once, for every evaluation in which the leaf 1 has the value 1 and a node with
 real children `u` and `v > 0` has the value `exp u - ln v` (`StrictVal`); this
 covers `evalR`, `evalE` and `eval`, and such lemmas are named `val_...`. For
-`sin`, `cos` and `tan` the paper gives two arguments; the one checked here is
+`sin`, `cos` and `tan` the article gives two arguments; the one checked here is
 the second, Hardy's theorem (G. H. Hardy, Properties of logarithmico-exponential
 functions, Proc. London Math. Soc. (2) 10 (1912), 54-90): beyond some point a
 strict real term in one variable is undefined everywhere, or 0 everywhere, or of
